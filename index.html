@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Drug Controller</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#edf2f5;
+        --surface:#ffffff;
+        --surface-2:#f4f8f9;
+        --ink:#17242f;
+        --muted:#5d707e;
+        --line:#d7e1e7;
+        --accent:#0b7a68;
+        --accent-strong:#075e50;
+        --accent-soft:#dff2ec;
+        --amber:#b45309;
+        --amber-soft:#fdf0dc;
+        --red:#b3261e;
+        --green:#0b7a68;
+        --shadow:0 10px 28px rgba(23,42,56,.08);
+        --radius:20px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0e151b;
+          --surface:#18232d;
+          --surface-2:#1f2d3a;
+          --ink:#e9f1f5;
+          --muted:#9db1bf;
+          --line:#2c3d4b;
+          --accent:#35c3ab;
+          --accent-strong:#7fe3d2;
+          --accent-soft:#143a33;
+          --amber:#f2b25c;
+          --amber-soft:#3a2c14;
+          --red:#ff9d94;
+          --green:#35c3ab;
+          --shadow:0 10px 28px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;
+        font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        font-size:17px;
+        line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+      h1,h2,h3{margin:0;line-height:1.3}
+      p{margin:0}
+
+      /* ---------- Next dose hero ---------- */
+      .next{
+        background:linear-gradient(150deg, var(--accent) 0%, var(--accent-strong) 100%);
+        color:#fff;
+        border-radius:24px;
+        padding:22px 20px 20px;
+        box-shadow:var(--shadow);
+      }
+      @media (prefers-color-scheme: dark){
+        .next{background:linear-gradient(150deg,#0d4f43 0%, #083a31 100%)}
+      }
+      .next .label{font-size:14px;font-weight:500;opacity:.85;letter-spacing:.02em}
+      .next .big{display:flex;align-items:baseline;gap:12px;margin-top:6px;flex-wrap:wrap}
+      .next .time{font-size:44px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+      .next .what{font-size:22px;font-weight:700}
+      .next .sub{margin-top:8px;font-size:15px;opacity:.9}
+      .next .done-all{font-size:24px;font-weight:700;margin-top:6px}
+
+      /* ---------- Return visit strip ---------- */
+      .visit{
+        margin-top:14px;
+        background:var(--amber-soft);
+        color:var(--ink);
+        border-radius:16px;
+        padding:14px 16px;
+        display:flex;gap:12px;align-items:flex-start;
+        font-size:15.5px;
+      }
+      .visit strong{color:var(--amber)}
+      .visit .dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--amber);margin-top:8px}
+
+      /* ---------- Day picker ---------- */
+      .section-title{font-size:19px;font-weight:700;margin:26px 2px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+      .section-title .hint{font-size:14px;color:var(--muted);font-weight:400}
+      .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+      .day-btn{
+        appearance:none;border:1px solid var(--line);background:var(--surface);
+        border-radius:14px;padding:9px 1px 7px;cursor:pointer;color:var(--ink);
+        font-family:inherit;text-align:center;min-height:56px;min-width:0;overflow:hidden;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+      }
+      .day-btn .d{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+      .day-btn .w{font-size:12.5px;color:var(--muted);line-height:1.2}
+      .day-btn .dots{font-size:8px;line-height:1;color:var(--accent);min-height:9px;letter-spacing:0;white-space:nowrap}
+      .day-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+      .day-btn[aria-pressed="true"] .w{color:rgba(255,255,255,.85)}
+      .day-btn[aria-pressed="true"] .dots{color:rgba(255,255,255,.9)}
+      .day-btn:active{transform:scale(.97)}
+      @media (max-width:420px){
+        .days{grid-template-columns:repeat(4,1fr)}
+      }
+
+      /* ---------- Task list ---------- */
+      .tasks{display:flex;flex-direction:column;gap:10px}
+      .task{
+        width:100%;appearance:none;text-align:left;cursor:pointer;font-family:inherit;
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        padding:14px 16px;display:flex;align-items:center;gap:14px;color:var(--ink);
+        box-shadow:0 2px 8px rgba(23,42,56,.04);min-height:72px;
+      }
+      .task:active{transform:scale(.99)}
+      .task .check{
+        flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+        border:2.5px solid var(--accent);display:grid;place-items:center;
+        font-size:19px;font-weight:900;color:#fff;background:transparent;
+        transition:background .15s ease;
+      }
+      .task .body{flex:1 1 auto;min-width:0}
+      .task .name{font-size:18.5px;font-weight:700;line-height:1.35}
+      .task .detail{font-size:14.5px;color:var(--muted);margin-top:1px}
+      .task .when{flex:0 0 auto;text-align:right}
+      .task .sched{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+      .task .stamp{font-size:13px;color:var(--accent);font-weight:500;min-height:18px;font-variant-numeric:tabular-nums}
+      .task .winline{font-size:13px;color:var(--accent);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
+      .task.is-done{background:var(--surface-2)}
+      .task.is-done .check{background:var(--accent)}
+      .task.is-done .name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+      .task.is-done .sched{color:var(--muted)}
+      .task.is-next{border-color:var(--accent);border-width:2px;padding:13px 15px}
+      .task .tag{
+        display:inline-block;font-size:12px;font-weight:700;color:var(--accent-strong);
+        background:var(--accent-soft);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px;
+      }
+      @media (prefers-color-scheme: dark){ .task .tag{color:var(--accent-strong)} }
+      .day-done{
+        background:var(--accent-soft);border-radius:16px;padding:16px;text-align:center;
+        font-weight:700;font-size:17px;color:var(--accent-strong);
+      }
+
+      /* ---------- Progress ---------- */
+      .progress-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 8px rgba(23,42,56,.04)}
+      .prog{padding:10px 0}
+      .prog + .prog{border-top:1px solid var(--line)}
+      .prog:first-child{padding-top:0}
+      .prog:last-child{padding-bottom:0}
+      .prog .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+      .prog .pname{font-size:17px;font-weight:700}
+      .prog .pcount{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+      .prog .pcount b{color:var(--ink);font-size:18px}
+      .bar{height:10px;border-radius:999px;background:var(--surface-2);margin-top:8px;overflow:hidden;border:1px solid var(--line)}
+      .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s ease;width:0%}
+      .prog .left{font-size:13.5px;color:var(--muted);margin-top:5px}
+
+      /* ---------- Settings & notes ---------- */
+      .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 8px rgba(23,42,56,.04)}
+      .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      .times label{display:block;font-size:14px;color:var(--muted);font-weight:500;min-width:0}
+      .times input{
+        width:100%;min-width:0;margin-top:5px;font-family:inherit;font-size:18px;font-weight:700;color:var(--ink);
+        background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;
+        min-height:48px;font-variant-numeric:tabular-nums;
+      }
+      .times-note{font-size:13.5px;color:var(--muted);margin-top:10px}
+      @media (max-width:420px){ .times{grid-template-columns:1fr 1fr 1fr;gap:8px} .times input{font-size:16px;padding:10px 2px} }
+      .notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:15.5px}
+      .notes li{display:flex;gap:10px;align-items:flex-start}
+      .notes .n-ico{flex:0 0 auto;width:22px;text-align:center}
+      .notes strong{font-weight:700}
+      .reset-row{margin-top:22px;text-align:center}
+      .reset-btn{
+        appearance:none;background:transparent;border:1px solid var(--line);color:var(--muted);
+        font-family:inherit;font-size:14.5px;border-radius:999px;padding:10px 22px;cursor:pointer;min-height:44px;
+      }
+      .reset-btn:active{background:var(--surface-2)}
+      .foot{margin-top:18px;text-align:center;font-size:13px;color:var(--muted)}
+
+      /* ---------- Widget ---------- */
+      #widget{display:none}
+      html[data-hatch-view="widget"] main{display:none}
+      html[data-hatch-view="widget"] #widget{
+        display:flex;flex-direction:column;justify-content:center;gap:4px;
+        min-height:100vh;padding:16px 12px;color:var(--ink);
+        font-family:"Noto Sans TC", system-ui, sans-serif;
+      }
+      html[data-hatch-view="widget"] body{background:transparent}
+      #widget .w-label{font-size:12px;color:var(--muted);font-weight:500}
+      #widget .w-time{font-size:30px;font-weight:500;line-height:34px;font-variant-numeric:tabular-nums}
+      #widget .w-what{font-size:16px;font-weight:500;line-height:22px}
+      #widget .w-sub{font-size:13px;color:var(--muted);line-height:18px}
+      #widget .w-prog{display:none;margin-top:8px;font-size:14px;line-height:20px;color:var(--muted)}
+      #widget .w-prog b{color:var(--ink)}
+      html[data-hatch-size="large"] #widget .w-time{font-size:48px;line-height:52px}
+      html[data-hatch-size="large"] #widget .w-prog,
+      html[data-hatch-size="medium"] #widget .w-prog{display:block}
+      html[data-hatch-target="charm"] #widget .w-time{font-size:26px;line-height:30px}
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <!-- 下一次吃藥 -->
+      <section class="next" aria-live="polite">
+        <p class="label" id="nextLabel">下一次</p>
+        <div class="big" id="nextBig">
+          <span class="time" id="nextTime">18:30</span>
+          <span class="what" id="nextWhat">綜合包（晚）</span>
+        </div>
+        <p class="sub" id="nextSub">12/11（五）・飯後吃，配水</p>
+      </section>
+
+      <div class="visit">
+        <span class="dot" aria-hidden="true"></span>
+        <p><strong>12/18（五）回診抽血</strong> — 板橋四維皮膚科，下午或晚上去。抽血要<strong>空腹至少 8 小時</strong>，只能喝水，前一晚先算好最後進食時間。</p>
+      </div>
+
+      <!-- 日期 -->
+      <h2 class="section-title">療程 7 天 <span class="hint">12/11 – 12/17</span></h2>
+      <div class="days" id="dayPicker" role="group" aria-label="選擇日期"></div>
+
+      <!-- 今日待辦 -->
+      <h2 class="section-title"><span id="taskTitle">今天要做的</span><span class="hint" id="taskCount"></span></h2>
+      <div class="tasks" id="taskList"></div>
+      <div class="day-done" id="dayDone" hidden>這天全部完成了 🎉</div>
+
+      <!-- 進度 -->
+      <h2 class="section-title">總進度</h2>
+      <div class="progress-card">
+        <div class="prog">
+          <div class="row"><span class="pname">A 酸 10mg</span><span class="pcount"><b id="cntA">0</b> / 7 顆</span></div>
+          <div class="bar"><i id="barA"></i></div>
+          <p class="left" id="leftA">還剩 7 顆・每天晚餐後 1 顆</p>
+        </div>
+        <div class="prog">
+          <div class="row"><span class="pname">綜合包</span><span class="pcount"><b id="cntB">0</b> / 19 包</span></div>
+          <div class="bar"><i id="barB"></i></div>
+          <p class="left" id="leftB">還剩 19 包・早、午、晚飯後各 1 包</p>
+        </div>
+        <div class="prog">
+          <div class="row"><span class="pname">樂淨凝膠</span><span class="pcount"><b id="cntG">0</b> / 13 次</span></div>
+          <div class="bar"><i id="barG"></i></div>
+          <p class="left" id="leftG">還剩 13 次・早晚各擦 1 次</p>
+        </div>
+      </div>
+
+      <!-- 用餐時間 -->
+      <h2 class="section-title">用餐時間 <span class="hint">改了會即時更新上面的時間</span></h2>
+      <div class="panel">
+        <div class="times">
+          <label>早餐後<input type="time" id="timeMorning" value="09:00" /></label>
+          <label>午餐後<input type="time" id="timeNoon" value="13:30" /></label>
+          <label>晚餐後<input type="time" id="timeNight" value="18:30" /></label>
+        </div>
+        <p class="times-note">點了綜合包打勾之後，下一包會照你實際吃的時間自動計算，維持間隔 4–8 小時；A 酸固定跟晚餐後那包一起，會跟著晚包的時間走。</p>
+      </div>
+
+      <!-- 注意事項 -->
+      <h2 class="section-title">這週要注意的</h2>
+      <div class="panel">
+        <ul class="notes">
+          <li><span class="n-ico" aria-hidden="true">🌙</span><p><strong>第一天從晚上開始</strong>：12/11 只吃晚餐後那包綜合包＋A 酸、擦晚上的凝膠就好，早、午的份不用補吃補擦。</p></li>
+          <li><span class="n-ico" aria-hidden="true">💊</span><p><strong>A 酸要配餐吃</strong>，跟晚餐一起，不要空腹。初期可能爆痘、皮膚變乾，護唇膏和保濕要跟上。</p></li>
+          <li><span class="n-ico" aria-hidden="true">🧴</span><p><strong>這 7 天保養簡單就好</strong>：早上 Torriden 精華＋乳霜＋防曬，晚上 Torriden＋CeraVe 或 B5+。A 醇、杜鵑花酸等活性先停。</p></li>
+          <li><span class="n-ico" aria-hidden="true">⏰</span><p><strong>綜合包別連著吃</strong>，每包至少間隔 4 小時。真的漏了一包，下一個時段照常吃就好，不要一次補兩包。</p></li>
+          <li><span class="n-ico" aria-hidden="true">🩸</span><p><strong>服藥期間不能捐血</strong>；有傷口的手術或除痣要先問醫師是否停藥，皮秒、水飛梭這類沒有大傷口的不影響。</p></li>
+          <li><span class="n-ico" aria-hidden="true">📋</span><p><strong>處方內容</strong>：A 酸 Isotretinoin 10mg（台廠）每日 1 顆；綜合包 Cephalexin 500mg＋Dexamethasone 0.75mg＋Famotidine 20mg，每日 3 包；外用 Clindamycin 凝膠（樂淨）每日 2 次。</p></li>
+        </ul>
+      </div>
+
+      <div class="reset-row">
+        <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
+      </div>
+      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。</p>
+    </main>
+
+    <!-- Widget -->
+    <section id="widget" aria-label="下一次吃藥">
+      <p class="w-label">下一次吃藥</p>
+      <p class="w-time" id="wTime">18:30</p>
+      <p class="w-what" id="wWhat">綜合包（晚）</p>
+      <p class="w-sub" id="wSub">12/11（五）・飯後吃</p>
+      <p class="w-prog" id="wProg">A 酸 <b>0/7</b>・綜合包 <b>0/19</b>・凝膠 <b>0/13</b></p>
+    </section>
+
+    <script>
+      (function () {
+        var DAYS = [
+          { date: "2026-12-11", d: "11", w: "五" },
+          { date: "2026-12-12", d: "12", w: "六" },
+          { date: "2026-12-13", d: "13", w: "日" },
+          { date: "2026-12-14", d: "14", w: "一" },
+          { date: "2026-12-15", d: "15", w: "二" },
+          { date: "2026-12-16", d: "16", w: "三" },
+          { date: "2026-12-17", d: "17", w: "四" }
+        ];
+        // slot: morning | noon | night — time comes from the settings inputs
+        var TASK_DEFS = [
+          { id: "bao-am",  slot: "morning", kind: "bao",  name: "綜合包（早）",   detail: "飯後 1 包，配水" },
+          { id: "gel-am",  slot: "morning", kind: "gel",  name: "樂淨凝膠（早）", detail: "薄擦在痘痘處" },
+          { id: "skin-am", slot: "morning", kind: "skin", name: "晨間保養",       detail: "Torriden 精華＋乳霜＋防曬" },
+          { id: "bao-noon",slot: "noon",    kind: "bao",  name: "綜合包（午）",   detail: "飯後 1 包，配水" },
+          { id: "bao-pm",  slot: "night",   kind: "bao",  name: "綜合包（晚）",   detail: "飯後 1 包，配水" },
+          { id: "a-pm",    slot: "night",   kind: "a",    name: "A 酸 10mg",      detail: "晚餐後 1 顆，配餐吃" },
+          { id: "gel-pm",  slot: "night",   kind: "gel",  name: "樂淨凝膠（晚）", detail: "薄擦在痘痘處" },
+          { id: "skin-pm", slot: "night",   kind: "skin", name: "晚間保養",       detail: "Torriden＋CeraVe 或 B5+" }
+        ];
+        // 12/11 is day one and starts with the evening dose only,
+        // so that day has just the night-slot tasks.
+        function tasksFor(date) {
+          if (date === "2026-12-11") return TASK_DEFS.filter(function (td) { return td.slot === "night"; });
+          return TASK_DEFS;
+        }
+        var TOTALS = { a: 0, bao: 0, gel: 0 };
+        DAYS.forEach(function (dy) {
+          tasksFor(dy.date).forEach(function (td) { if (TOTALS[td.kind] !== undefined) TOTALS[td.kind]++; });
+        });
+
+        var STORAGE_KEY = "drug-controller-v1";
+        var state = {
+          times: { morning: "09:00", noon: "13:30", night: "18:30" },
+          done: {},   // "date|taskId" -> "HH:MM" actual time
+          selected: null
+        };
+        function loadState() {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            var saved = JSON.parse(raw);
+            if (saved && typeof saved === "object") {
+              if (saved.times && typeof saved.times === "object") {
+                ["morning", "noon", "night"].forEach(function (k) {
+                  if (typeof saved.times[k] === "string" && /^\d{2}:\d{2}$/.test(saved.times[k])) state.times[k] = saved.times[k];
+                });
+              }
+              if (saved.done && typeof saved.done === "object") state.done = saved.done;
+              if (typeof saved.selected === "string") state.selected = saved.selected;
+            }
+          } catch (e) { /* storage unavailable — fall back to defaults */ }
+        }
+        function saveState() {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              times: state.times,
+              done: state.done,
+              selected: state.selected
+            }));
+          } catch (e) { /* ignore — private mode etc. */ }
+        }
+        loadState();
+
+        function todayStr() {
+          var n = new Date();
+          var m = String(n.getMonth() + 1).padStart(2, "0");
+          var dd = String(n.getDate()).padStart(2, "0");
+          return n.getFullYear() + "-" + m + "-" + dd;
+        }
+        function nowTime() {
+          var n = new Date();
+          return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+        }
+        function key(date, id) { return date + "|" + id; }
+        function dayMeta(date) {
+          for (var i = 0; i < DAYS.length; i++) if (DAYS[i].date === date) return DAYS[i];
+          return null;
+        }
+        // Default selected day: today if inside the course, otherwise the first day.
+        // Keep the saved day if it is still a valid course day.
+        if (!dayMeta(state.selected)) {
+          var t = todayStr();
+          state.selected = dayMeta(t) ? t : DAYS[0].date;
+        }
+
+        var $ = function (id) { return document.getElementById(id); };
+        var dayPicker = $("dayPicker"), taskList = $("taskList");
+        // Reflect any restored meal times in the inputs
+        $("timeMorning").value = state.times.morning;
+        $("timeNoon").value = state.times.noon;
+        $("timeNight").value = state.times.night;
+
+        function counts() {
+          var c = { a: 0, bao: 0, gel: 0 };
+          DAYS.forEach(function (dy) {
+            tasksFor(dy.date).forEach(function (td) {
+              if (state.done[key(dy.date, td.id)] && c[td.kind] !== undefined) c[td.kind]++;
+            });
+          });
+          return c;
+        }
+        function dayDoneCount(date) {
+          var n = 0;
+          tasksFor(date).forEach(function (td) { if (state.done[key(date, td.id)]) n++; });
+          return n;
+        }
+        function toMin(hhmm) { var p = hhmm.split(":"); return (+p[0]) * 60 + (+p[1]); }
+        function toHHMM(mins) {
+          mins = ((mins % 1440) + 1440) % 1440;
+          return String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+        }
+        // 綜合包 chain for one day: once a dose is tapped done, the next dose's
+        // time is recomputed so the gap stays within 4–8 hours of the actual
+        // time the previous dose was taken. Returns taskId -> {eff, adjusted, win, prevActual}
+        function baoInfo(date) {
+          var info = {};
+          var prevActual = null;
+          tasksFor(date).forEach(function (td) {
+            if (td.kind !== "bao") return;
+            var sched = state.times[td.slot];
+            var eff = sched, win = null, adjusted = false;
+            if (prevActual) {
+              var lo = toMin(prevActual) + 240;  // +4h
+              var hi = toMin(prevActual) + 480;  // +8h
+              var e = Math.min(Math.max(toMin(sched), lo), hi);
+              eff = toHHMM(e);
+              adjusted = e !== toMin(sched);
+              win = [toHHMM(lo), toHHMM(hi)];
+            }
+            info[td.id] = { eff: eff, adjusted: adjusted, win: win, prevActual: prevActual };
+            prevActual = state.done[key(date, td.id)] || null;
+          });
+          return info;
+        }
+        // Displayed time for a task: bao doses use their computed time, and the
+        // A 酸 follows the evening bao since they are taken together.
+        function effTime(date, td, binfo) {
+          if (td.kind === "bao" && binfo[td.id]) return binfo[td.id].eff;
+          if (td.kind === "a") {
+            var nightBao = null;
+            tasksFor(date).forEach(function (x) { if (x.kind === "bao" && x.slot === "night") nightBao = x; });
+            if (nightBao && binfo[nightBao.id]) return binfo[nightBao.id].eff;
+          }
+          return state.times[td.slot];
+        }
+        // First undone task starting from the selected day, scanning forward
+        function findNext() {
+          var start = DAYS.findIndex(function (d) { return d.date === state.selected; });
+          for (var i = Math.max(start, 0); i < DAYS.length; i++) {
+            var list = tasksFor(DAYS[i].date);
+            for (var j = 0; j < list.length; j++) {
+              if (!state.done[key(DAYS[i].date, list[j].id)]) {
+                return { day: DAYS[i], task: list[j] };
+              }
+            }
+          }
+          return null;
+        }
+
+        function renderDays() {
+          dayPicker.innerHTML = "";
+          DAYS.forEach(function (dy) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "day-btn";
+            b.setAttribute("aria-pressed", dy.date === state.selected ? "true" : "false");
+            b.setAttribute("aria-label", "12/" + dy.d + "（" + dy.w + "）");
+            var done = dayDoneCount(dy.date);
+            var total = tasksFor(dy.date).length;
+            var dots = "";
+            for (var i = 0; i < total; i++) dots += i < done ? "●" : "○";
+            b.innerHTML = '<span class="d">' + dy.d + '</span><span class="w">週' + dy.w + '</span><span class="dots">' + dots + "</span>";
+            b.addEventListener("click", function () { state.selected = dy.date; render(); });
+            dayPicker.appendChild(b);
+          });
+        }
+
+        function renderTasks(next) {
+          taskList.innerHTML = "";
+          var meta = dayMeta(state.selected);
+          $("taskTitle").textContent = (state.selected === todayStr() ? "今天要做的" : "12/" + meta.d + "（" + meta.w + "）要做的");
+          var dayTasks = tasksFor(state.selected);
+          var doneN = dayDoneCount(state.selected);
+          $("taskCount").textContent = doneN + " / " + dayTasks.length + " 完成";
+          var binfo = baoInfo(state.selected);
+          dayTasks.forEach(function (td) {
+            var k = key(state.selected, td.id);
+            var isDone = !!state.done[k];
+            var isNext = next && next.day.date === state.selected && next.task.id === td.id;
+            var bi = binfo[td.id];
+            var winHtml = "";
+            if (td.kind === "bao" && bi && bi.win && !isDone) {
+              winHtml = '<span class="winline" style="display:block">上一包 ' + bi.prevActual + ' 吃・這包 ' + bi.win[0] + '–' + bi.win[1] + ' 可吃' + (bi.adjusted ? '（時間已自動調整）' : '') + "</span>";
+            }
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "task" + (isDone ? " is-done" : "") + (isNext ? " is-next" : "");
+            btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+            btn.innerHTML =
+              '<span class="check" aria-hidden="true">' + (isDone ? "✓" : "") + "</span>" +
+              '<span class="body"><span class="name">' + td.name + (isNext ? '<span class="tag">下一個</span>' : "") + '</span>' +
+              '<span class="detail" style="display:block">' + td.detail + "</span>" + winHtml + "</span>" +
+              '<span class="when"><span class="sched">' + effTime(state.selected, td, binfo) + '</span>' +
+              '<span class="stamp" style="display:block">' + (isDone ? state.done[k] + " 已完成" : "") + "</span></span>";
+            btn.addEventListener("click", function () {
+              if (state.done[k]) delete state.done[k];
+              else state.done[k] = nowTime();
+              render();
+            });
+            taskList.appendChild(btn);
+          });
+          $("dayDone").hidden = doneN !== dayTasks.length;
+        }
+
+        function renderNext(next) {
+          if (!next) {
+            $("nextLabel").textContent = "療程完成";
+            $("nextBig").innerHTML = '<span class="done-all">7 天都吃完了 🎉</span>';
+            $("nextSub").textContent = "12/18（五）記得回診抽血，空腹 8 小時";
+            $("wTime").textContent = "完成";
+            $("wWhat").textContent = "7 天療程結束";
+            $("wSub").textContent = "12/18 回診抽血";
+            return;
+          }
+          var binfo = baoInfo(next.day.date);
+          var time = effTime(next.day.date, next.task, binfo);
+          var when = "12/" + next.day.d + "（" + next.day.w + "）";
+          $("nextLabel").textContent = next.day.date === todayStr() ? "下一次" : "下一次（" + when + "）";
+          $("nextBig").innerHTML = '<span class="time">' + time + '</span><span class="what">' + next.task.name + "</span>";
+          var bi = binfo[next.task.id];
+          var sub = when + "・" + next.task.detail;
+          if (next.task.kind === "bao" && bi && bi.adjusted) {
+            sub += "・已依上一包 " + bi.prevActual + " 自動調整";
+          }
+          $("nextSub").textContent = sub;
+          $("wTime").textContent = time;
+          $("wWhat").textContent = next.task.name;
+          $("wSub").textContent = when + "・" + next.task.detail;
+        }
+
+        function renderProgress() {
+          var c = counts();
+          $("cntA").textContent = c.a; $("cntB").textContent = c.bao; $("cntG").textContent = c.gel;
+          $("barA").style.width = (c.a / TOTALS.a * 100) + "%";
+          $("barB").style.width = (c.bao / TOTALS.bao * 100) + "%";
+          $("barG").style.width = (c.gel / TOTALS.gel * 100) + "%";
+          $("leftA").textContent = "還剩 " + (TOTALS.a - c.a) + " 顆・每天晚餐後 1 顆";
+          $("leftB").textContent = "還剩 " + (TOTALS.bao - c.bao) + " 包・早、午、晚飯後各 1 包";
+          $("leftG").textContent = "還剩 " + (TOTALS.gel - c.gel) + " 次・早晚各擦 1 次";
+          $("wProg").innerHTML = "A 酸 <b>" + c.a + "/" + TOTALS.a + "</b>・綜合包 <b>" + c.bao + "/" + TOTALS.bao + "</b>・凝膠 <b>" + c.gel + "/" + TOTALS.gel + "</b>";
+        }
+
+        function render() {
+          saveState();
+          var next = findNext();
+          renderDays();
+          renderTasks(next);
+          renderNext(next);
+          renderProgress();
+        }
+
+        [["timeMorning", "morning"], ["timeNoon", "noon"], ["timeNight", "night"]].forEach(function (pair) {
+          $(pair[0]).addEventListener("change", function (e) {
+            if (e.target.value) { state.times[pair[1]] = e.target.value; render(); }
+          });
+        });
+        $("resetBtn").addEventListener("click", function () { state.done = {}; render(); });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
