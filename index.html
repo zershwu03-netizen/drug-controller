@@ -215,16 +215,23 @@
       .seg button{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:10px 2px;cursor:pointer;min-height:44px}
       .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
       .recent{font-size:14.5px;color:var(--muted);margin-top:10px;line-height:1.7}
-      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-      .form-grid label{display:block;font-size:14px;color:var(--muted);font-weight:500;min-width:0}
-      .form-grid input{width:100%;min-width:0;margin-top:5px;font-family:inherit;font-size:17px;font-weight:700;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px}
+      .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .form-grid label{display:block;font-size:14px;color:var(--muted);font-weight:500;min-width:0;overflow:hidden}
+      .form-grid input{width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-top:5px;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 8px;min-height:48px}
+      .form-grid input[type="date"]{-webkit-appearance:none;appearance:none;text-align:left}
+      .form-grid input[type="date"]::-webkit-date-and-time-value{text-align:left}
+      .settings-details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+      .settings-details summary{font-size:17px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+      .settings-details .long-note{margin-top:8px}
+      .saved-tag{color:var(--accent-strong);font-weight:700}
       .form-grid .wide{grid-column:1/-1}
       .long-btn{appearance:none;border:0;background:var(--accent);color:#fff;font-family:inherit;font-size:16.5px;font-weight:700;border-radius:999px;padding:13px 20px;cursor:pointer;min-height:50px;width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;text-align:center}
       .long-btn:active{opacity:.85}
+      .long-btn[hidden]{display:none}
       .visit-item{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15.5px}
       .visit-item .vh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:17px}
       .visit-del{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-family:inherit;font-size:13.5px;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
-      @media (max-width:420px){.long-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr 1fr}}
+      @media (max-width:420px){.long-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
       /* ---------- Settings & notes ---------- */
       .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 8px rgba(23,42,56,.04)}
@@ -330,10 +337,10 @@
           <div class="stat"><p class="k">吃滿預估總額</p><p class="v" id="longCostTotal">—</p></div>
         </div>
         <p class="long-note" id="longNote"></p>
-        <button class="long-btn" id="addTodayBtn" type="button">＋ 今天的 A 酸吃好了（手動加 1 顆）</button>
-        <p class="long-note">上面 7 天療程裡 A 酸打勾會自動計入這裡，取消打勾也會扣回，不會重複算。12/11 第 1 顆如果手機上沒打勾，會自動回填 1 顆；之後超出這 7 天的份，用上面按鈕加。數字不對時改下面「手動修正」。</p>
+        <button class="long-btn" id="addTodayBtn" type="button" hidden>＋ 今天的 A 酸吃好了（加 1 顆）</button>
+        <p class="long-note" id="addTodayNote">療程期間（12/11–12/17）不用手動加：上方 A 酸打勾就會自動計入這裡。</p>
 
-        <h3 class="long-sub">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span></h3>
+        <h3 class="long-sub">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span> <span class="hint" style="font-size:14px;color:var(--muted);font-weight:400">點了就自動儲存，不用按儲存</span> <span class="saved-tag" id="symSaved" style="font-size:14px"></span></h3>
         <div class="sym-row"><span class="sym-name">嘴唇乾</span><div class="seg" data-sym="lip">
           <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
         <div class="sym-row"><span class="sym-name">臉乾</span><div class="seg" data-sym="face">
@@ -353,15 +360,19 @@
         </div>
         <button class="long-btn" id="addVisitBtn" type="button">＋ 加入一筆回診紀錄</button>
 
-        <h3 class="long-sub">劑量與目標設定</h3>
-        <div class="form-grid">
-          <label>每顆 mg<input type="number" id="setMg" min="1" step="1" inputmode="numeric" /></label>
-          <label>每日顆數<input type="number" id="setPerDay" min="1" step="1" inputmode="numeric" /></label>
-          <label>目標總顆數<input type="number" id="setTarget" min="1" step="1" inputmode="numeric" /></label>
-          <label>每顆價格（元）<input type="number" id="setPrice" min="0" step="1" inputmode="numeric" /></label>
-          <label class="wide">手動修正顆數（打勾以外多算／少算的）<input type="number" id="setManual" step="1" inputmode="numeric" /></label>
-        </div>
-        <p class="long-note">12/18 回診後醫生若改劑量，改這裡就好，累積顆數不會不見。目標 816 顆是 68kg × 12 顆的衛教算法，實際吃多久以醫生說的為準。</p>
+        <details class="settings-details">
+          <summary>劑量與目標設定（已設好，平常不用改）</summary>
+          <p class="long-note" id="settingsSummary">已經幫你設好了：每顆 10mg、每天 1 顆、目標 816 顆、目前每顆 45 元。平常不用改，12/18 回診醫生改劑量時再改這裡，或告訴 Muse 幫你改。</p>
+          <p class="long-note">之後換一家診所、價格不同時，只改「目前每顆價格」就好：之前已花的藥錢會保留原價，只影響之後的顆數。</p>
+          <div class="form-grid" style="margin-top:12px">
+            <label>每顆 mg<input type="number" id="setMg" min="1" step="1" inputmode="numeric" /></label>
+            <label>每日顆數<input type="number" id="setPerDay" min="1" step="1" inputmode="numeric" /></label>
+            <label>目標總顆數<input type="number" id="setTarget" min="1" step="1" inputmode="numeric" /></label>
+            <label>目前每顆價格（元）<input type="number" id="setPrice" min="0" step="1" inputmode="numeric" /></label>
+            <label class="wide">手動修正顆數（打勾以外多算／少算的）<input type="number" id="setManual" step="1" inputmode="numeric" /></label>
+          </div>
+          <p class="long-note">目標 816 顆是 68kg × 12 顆的衛教算法，實際吃多久以醫生說的為準。</p>
+        </details>
       </div>
 
       <!-- 用餐時間 -->
@@ -446,6 +457,12 @@
             manualPills: 0,       // pills not represented by a checkmark
             manualLog: {},        // date -> manually added pills that day
             settings: { mgPerPill: 10, pillsPerDay: 1, targetPills: 816, pricePerPill: 45 },
+            // Price history: pills after fromPills (0-based count already
+            // taken when the price took effect) cost `price` each, until
+            // the next segment. Changing clinic/price appends a segment
+            // at the current cumulative count, so money already spent
+            // keeps its old price and only future pills use the new one.
+            priceSegments: [{ fromPills: 0, price: 45 }],
             daily: {},            // date -> {lip,face,acne} 0-3
             visits: [{ date: "2026-12-18", next: "", liver: "", lipids: "", note: "回診抽血，空腹至少 8 小時，只能喝水" }]
           }
@@ -474,6 +491,24 @@
                   ["mgPerPill", "pillsPerDay", "targetPills", "pricePerPill"].forEach(function (k) {
                     if (typeof L.settings[k] === "number" && isFinite(L.settings[k]) && L.settings[k] >= 0) state.long.settings[k] = L.settings[k];
                   });
+                }
+                var loadedSegs = null;
+                if (Array.isArray(L.priceSegments)) {
+                  var segs = L.priceSegments.filter(function (s) {
+                    return s && isFinite(s.fromPills) && s.fromPills >= 0 && isFinite(s.price) && s.price >= 0;
+                  }).map(function (s) { return { fromPills: Math.floor(s.fromPills), price: s.price }; })
+                    .sort(function (a, b) { return a.fromPills - b.fromPills; });
+                  if (segs.length) loadedSegs = segs;
+                }
+                if (loadedSegs) {
+                  state.long.priceSegments = loadedSegs;
+                  if (state.long.priceSegments[0].fromPills !== 0) {
+                    state.long.priceSegments.unshift({ fromPills: 0, price: state.long.settings.pricePerPill });
+                  }
+                } else {
+                  // Migrate old data that only had settings.pricePerPill:
+                  // all pills so far keep that price as the first segment.
+                  state.long.priceSegments = [{ fromPills: 0, price: state.long.settings.pricePerPill }];
                 }
               }
             }
@@ -824,6 +859,39 @@
         function cumulativeA() {
           return Math.max(0, state.long.manualPills + counts().a);
         }
+        // Pure price-segment math (kept dependency-free so it can be
+        // logic-tested): cost of the first n pills given the segments.
+        function costForPills(n, segments) {
+          n = Math.max(0, Math.floor(isFinite(n) ? n : 0));
+          var total = 0;
+          for (var i = 0; i < segments.length; i++) {
+            var from = Math.max(0, Math.floor(segments[i].fromPills) || 0);
+            var to = i + 1 < segments.length ? Math.max(from, Math.floor(segments[i + 1].fromPills) || 0) : Infinity;
+            var cnt = Math.min(n, to) - from;
+            if (cnt > 0 && isFinite(segments[i].price)) total += cnt * Math.max(0, segments[i].price);
+          }
+          return Math.max(0, total);
+        }
+        function currentPriceOf(segments, fallback) {
+          if (segments && segments.length) {
+            var p = segments[segments.length - 1].price;
+            if (isFinite(p) && p >= 0) return p;
+          }
+          return isFinite(fallback) && fallback >= 0 ? fallback : 0;
+        }
+        // Change the going-forward price without repricing pills already
+        // taken: settle at the current cumulative count, then the new
+        // price applies only to pills after that count.
+        function setCurrentPrice(newPrice) {
+          if (!isFinite(newPrice) || newPrice < 0) return;
+          var cum = cumulativeA();
+          var segs = state.long.priceSegments.filter(function (s) { return s.fromPills < cum; });
+          if (!segs.length) segs = [{ fromPills: 0, price: state.long.settings.pricePerPill }];
+          if (cum === 0) segs = [{ fromPills: 0, price: newPrice }];
+          else segs.push({ fromPills: cum, price: newPrice });
+          state.long.priceSegments = segs;
+          state.long.settings.pricePerPill = newPrice;
+        }
         function money(n) { return "NT$" + Math.round(n).toLocaleString("en-US"); }
         function escapeHtml(t) {
           return String(t == null ? "" : t).replace(/[&<>"']/g, function (ch) {
@@ -846,13 +914,26 @@
           var left = Math.max(0, target - cum);
           $("longLeft").textContent = left + " 顆";
           $("longMg").textContent = (cum * set.mgPerPill).toLocaleString("en-US") + " mg";
-          $("longCost").textContent = money(cum * set.pricePerPill);
-          $("longCostTotal").textContent = money(target * set.pricePerPill);
+          var curPrice = currentPriceOf(state.long.priceSegments, set.pricePerPill);
+          var spent = costForPills(cum, state.long.priceSegments);
+          $("longCost").textContent = money(spent);
+          $("longCostTotal").textContent = money(spent + left * curPrice);
           var perDay = Math.max(1, set.pillsPerDay || 1);
           var daysLeft = Math.ceil(left / perDay);
           $("longNote").textContent = left === 0
-            ? "已達目標顆數，之後怎麼吃聽醫生的。"
-            : "照每天 " + perDay + " 顆、每顆 " + set.mgPerPill + "mg 算，還要約 " + daysLeft + " 天（約 " + Math.round(daysLeft / 30 * 10) / 10 + " 個月），剩下的藥錢約 " + money(left * set.pricePerPill) + "。";
+            ? "已達目標顆數，之後怎麼吃聽醫生的。目前每顆 " + curPrice + " 元。"
+            : "照每天 " + perDay + " 顆、每顆 " + set.mgPerPill + "mg 算，還要約 " + daysLeft + " 天（約 " + Math.round(daysLeft / 30 * 10) / 10 + " 個月），剩下的藥錢約 " + money(left * curPrice) + "（目前每顆 " + curPrice + " 元）。";
+          // Manual-add button: during the 7-day course the checkmark
+          // above already counts the pill, so hide the button entirely
+          // to avoid double-counting confusion; after 12/17 it becomes
+          // the main way to record each day's pill.
+          var inCourse = todayStr() <= "2026-12-17";
+          $("addTodayBtn").hidden = inCourse;
+          $("addTodayNote").textContent = inCourse
+            ? "療程期間（12/11–12/17）不用手動加：上方 A 酸打勾就會自動計入這裡。"
+            : "12/17 之後每天吃完，按上面按鈕加 1 顆就好。";
+          $("settingsSummary").textContent =
+            "已經幫你設好了：每顆 " + set.mgPerPill + "mg、每天 " + perDay + " 顆、目標 " + target + " 顆、目前每顆 " + curPrice + " 元。平常不用改，12/18 回診醫生改劑量時再改這裡，或告訴 Muse 幫你改。";
           // symptoms: selected course day, or today once the 7 days are over
           var symKey = dayMeta(todayStr()) ? state.selected : todayStr();
           var meta = dayMeta(symKey);
@@ -892,7 +973,7 @@
           setInput("setMg", set.mgPerPill);
           setInput("setPerDay", set.pillsPerDay);
           setInput("setTarget", set.targetPills);
-          setInput("setPrice", set.pricePerPill);
+          setInput("setPrice", curPrice);
           setInput("setManual", state.long.manualPills);
         }
 
@@ -944,13 +1025,17 @@
           state.long.manualPills++;
           render();
         });
+        var symSavedTimer = null;
         document.querySelectorAll(".seg[data-sym] button").forEach(function (b) {
           b.addEventListener("click", function () {
             var field = b.parentElement.getAttribute("data-sym");
             var symKey = dayMeta(todayStr()) ? state.selected : todayStr();
             if (!state.long.daily[symKey]) state.long.daily[symKey] = {};
             state.long.daily[symKey][field] = +b.getAttribute("data-val");
-            render();
+            render(); // render() saves to localStorage — no save button needed
+            $("symSaved").textContent = "已儲存 ✓";
+            if (symSavedTimer) clearTimeout(symSavedTimer);
+            symSavedTimer = setTimeout(function () { $("symSaved").textContent = ""; }, 1800);
           });
         });
         $("addVisitBtn").addEventListener("click", function () {
@@ -973,11 +1058,17 @@
           state.long.visits.splice(+idx, 1);
           render();
         });
-        [["setMg", "mgPerPill"], ["setPerDay", "pillsPerDay"], ["setTarget", "targetPills"], ["setPrice", "pricePerPill"]].forEach(function (pair) {
+        [["setMg", "mgPerPill"], ["setPerDay", "pillsPerDay"], ["setTarget", "targetPills"]].forEach(function (pair) {
           $(pair[0]).addEventListener("change", function (e) {
             var v = parseFloat(e.target.value);
             if (isFinite(v) && v >= 0) { state.long.settings[pair[1]] = v; render(); }
           });
+        });
+        // Price change (e.g. switching clinic): settle what was already
+        // spent at the old price; the new price applies from now on.
+        $("setPrice").addEventListener("change", function (e) {
+          var v = parseFloat(e.target.value);
+          if (isFinite(v) && v >= 0) { setCurrentPrice(v); render(); }
         });
         $("setManual").addEventListener("change", function (e) {
           var v = parseInt(e.target.value, 10);
