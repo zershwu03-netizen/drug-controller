@@ -911,7 +911,19 @@
             if (e.target.value) { state.times[pair[1]] = e.target.value; render(); }
           });
         });
-        $("resetBtn").addEventListener("click", function () { state.done = {}; render(); });
+        $("resetBtn").addEventListener("click", function () {
+          // Preserve already-taken A酸 pills in the long-term total:
+          // convert their checkmarks to manual pills (re-checking the
+          // same date converts back, so nothing double-counts).
+          DAYS.forEach(function (dy) {
+            if (state.done[key(dy.date, "a-pm")]) {
+              state.long.manualLog[dy.date] = (state.long.manualLog[dy.date] || 0) + 1;
+              state.long.manualPills++;
+            }
+          });
+          state.done = {};
+          render();
+        });
         $("remindBtn").addEventListener("click", function () {
           if (currentReminder) downloadReminder(currentReminder);
         });
