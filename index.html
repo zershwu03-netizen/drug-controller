@@ -511,13 +511,13 @@
           if (td.slot === "night") {
             var nd = addDays(date, 1);
             if (!dayMeta(nd)) return null;
-            return { date: nd, time: state.times.morning, title: "綜合包（早）可以吃了", desc: "早餐後吃 1 包，配水。吃完在 Drug Controller 按打勾。" };
+            return { date: nd, time: state.times.morning, durationMins: 5, title: "綜合包（早）可以吃了", desc: "早餐後吃 1 包，配水。吃完在 Drug Controller 按打勾。" };
           }
           var mins = toMin(actual) + 240;
           var rDate = mins >= 1440 ? addDays(date, 1) : date;
           var nextName = td.slot === "morning" ? "綜合包（午）" : "綜合包（晚）＋A 酸";
           return {
-            date: rDate, time: toHHMM(mins),
+            date: rDate, time: toHHMM(mins), durationMins: 240,
             title: nextName + "可以吃了",
             desc: "上一包 " + actual + " 吃的，現在滿 4 小時，" + toHHMM(toMin(actual) + 480) + " 前吃都可以。吃完在 Drug Controller 按打勾。"
           };
@@ -526,7 +526,7 @@
           function stamp(dateStr, hhmm) {
             return dateStr.replace(/-/g, "") + "T" + hhmm.replace(":", "") + "00";
           }
-          var end = new Date(reminderDateTime(r).getTime() + 5 * 60000);
+          var end = new Date(reminderDateTime(r).getTime() + (r.durationMins || 5) * 60000);
           var endDate = end.getFullYear() + "-" + String(end.getMonth() + 1).padStart(2, "0") + "-" + String(end.getDate()).padStart(2, "0");
           var endTime = String(end.getHours()).padStart(2, "0") + ":" + String(end.getMinutes()).padStart(2, "0");
           var now = new Date();
@@ -567,13 +567,13 @@
               var bi = binfo[td.id];
               if (bi && bi.win) {
                 return {
-                  date: date, time: bi.win[0],
+                  date: date, time: bi.win[0], durationMins: 240,
                   title: td.name + "可以吃了",
                   desc: "上一包 " + bi.prevActual + " 吃的，現在滿 4 小時，" + bi.win[1] + " 前吃都可以。吃完在 Drug Controller 按打勾。"
                 };
               }
               return {
-                date: date, time: effTime(date, td, binfo),
+                date: date, time: effTime(date, td, binfo), durationMins: 5,
                 title: td.name + "可以吃了",
                 desc: "飯後吃 1 包，配水。吃完在 Drug Controller 按打勾。"
               };
