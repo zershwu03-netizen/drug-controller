@@ -306,7 +306,7 @@
       <div class="reset-row">
         <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
       </div>
-      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。</p>
+      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。</p>
     </main>
 
     <!-- Widget -->
@@ -526,8 +526,13 @@
               '<span class="when"><span class="sched">' + effTime(state.selected, td, binfo) + '</span>' +
               '<span class="stamp" style="display:block">' + (isDone ? state.done[k] + " 已完成" : "") + "</span></span>";
             btn.addEventListener("click", function () {
-              if (state.done[k]) delete state.done[k];
-              else state.done[k] = nowTime();
+              if (state.done[k]) {
+                // Re-tapping a completed dose used to silently overwrite the
+                // real time it was taken (e.g. 19:50 became 21:47 after a
+                // test tap). Ask first so a mis-tap can't erase it.
+                if (!window.confirm("這個已經在 " + state.done[k] + " 完成了，確定要取消打勾嗎？取消後原本的時間會不見。")) return;
+                delete state.done[k];
+              } else state.done[k] = nowTime();
               render();
             });
             taskList.appendChild(btn);
