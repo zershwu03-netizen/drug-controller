@@ -103,6 +103,14 @@
       .next .what{font-size:22px;font-weight:700}
       .next .sub{margin-top:8px;font-size:15px;opacity:.9}
       .next .done-all{font-size:24px;font-weight:700;margin-top:6px}
+      .remind-btn{
+        appearance:none;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);
+        color:#fff;font-family:inherit;font-size:16px;font-weight:700;border-radius:999px;
+        padding:11px 18px;margin-top:16px;cursor:pointer;min-height:48px;width:100%;
+        display:flex;align-items:center;justify-content:center;text-align:center;
+      }
+      .remind-btn:active{background:rgba(255,255,255,.32)}
+      .remind-btn[hidden]{display:none}
 
       /* ---------- Return visit strip ---------- */
       .visit{
@@ -243,6 +251,7 @@
           <span class="what" id="nextWhat">綜合包（晚）</span>
         </div>
         <p class="sub" id="nextSub">12/11（五）・飯後吃，配水</p>
+        <button class="remind-btn" id="remindBtn" type="button" hidden>🔔 加入行事曆提醒</button>
       </section>
 
       <div class="visit">
@@ -306,7 +315,7 @@
       <div class="reset-row">
         <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
       </div>
-      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。</p>
+      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。綜合包打勾後會問你要不要把下一包的提醒（實際時間＋4 小時）加入 iPhone 行事曆，加入後就算關掉網頁，手機也會準時跳通知。</p>
     </main>
 
     <!-- Widget -->
@@ -480,6 +489,99 @@
           return null;
         }
 
+        // ---------- Calendar reminder (.ics) ----------
+        // A static page cannot set an iPhone alarm or push a notification
+        // after it is closed, so the reminder goes through the iPhone
+        // Calendar: tapping the button opens an "add event" screen with an
+        // alert at the exact minute the next dose window opens.
+        var currentReminder = null;
+        function addDays(dateStr, n) {
+          var p = dateStr.split("-");
+          var d = new Date(+p[0], +p[1] - 1, +p[2] + n);
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+        function reminderDateTime(r) {
+          var p = r.date.split("-"), t = r.time.split(":");
+          return new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]);
+        }
+        // After a 綜合包 is checked, when does the next one open?
+        // Morning/noon: 4 hours after the actual time taken.
+        // Evening: next morning at the breakfast time (no night dose).
+        function reminderAfterBao(date, td, actual) {
+          if (td.slot === "night") {
+            var nd = addDays(date, 1);
+            if (!dayMeta(nd)) return null;
+            return { date: nd, time: state.times.morning, title: "綜合包（早）可以吃了", desc: "早餐後吃 1 包，配水。吃完在 Drug Controller 按打勾。" };
+          }
+          var mins = toMin(actual) + 240;
+          var rDate = mins >= 1440 ? addDays(date, 1) : date;
+          var nextName = td.slot === "morning" ? "綜合包（午）" : "綜合包（晚）＋A 酸";
+          return {
+            date: rDate, time: toHHMM(mins),
+            title: nextName + "可以吃了",
+            desc: "上一包 " + actual + " 吃的，現在滿 4 小時，" + toHHMM(toMin(actual) + 480) + " 前吃都可以。吃完在 Drug Controller 按打勾。"
+          };
+        }
+        function downloadReminder(r) {
+          function stamp(dateStr, hhmm) {
+            return dateStr.replace(/-/g, "") + "T" + hhmm.replace(":", "") + "00";
+          }
+          var end = new Date(reminderDateTime(r).getTime() + 5 * 60000);
+          var endDate = end.getFullYear() + "-" + String(end.getMonth() + 1).padStart(2, "0") + "-" + String(end.getDate()).padStart(2, "0");
+          var endTime = String(end.getHours()).padStart(2, "0") + ":" + String(end.getMinutes()).padStart(2, "0");
+          var now = new Date();
+          var dtstamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+          var ics = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Drug Controller//Reminder//ZH",
+            "BEGIN:VEVENT",
+            "UID:drug-controller-" + r.date + "-" + r.time.replace(":", "") + "-" + Date.now() + "@drug-controller",
+            "DTSTAMP:" + dtstamp,
+            "DTSTART:" + stamp(r.date, r.time),
+            "DTEND:" + stamp(endDate, endTime),
+            "SUMMARY:💊 " + r.title,
+            "DESCRIPTION:" + r.desc,
+            "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:💊 " + r.title, "TRIGGER:-PT0M", "END:VALARM",
+            "END:VEVENT", "END:VCALENDAR"
+          ].join("\r\n");
+          var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "drug-reminder.ics";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }
+        // The next undone 綜合包 from the selected day onward, for the
+        // persistent reminder button in the hero card.
+        function nextBaoReminder() {
+          var start = DAYS.findIndex(function (d) { return d.date === state.selected; });
+          for (var i = Math.max(start, 0); i < DAYS.length; i++) {
+            var date = DAYS[i].date;
+            var binfo = baoInfo(date);
+            var list = tasksFor(date);
+            for (var j = 0; j < list.length; j++) {
+              var td = list[j];
+              if (td.kind !== "bao" || state.done[key(date, td.id)]) continue;
+              var bi = binfo[td.id];
+              if (bi && bi.win) {
+                return {
+                  date: date, time: bi.win[0],
+                  title: td.name + "可以吃了",
+                  desc: "上一包 " + bi.prevActual + " 吃的，現在滿 4 小時，" + bi.win[1] + " 前吃都可以。吃完在 Drug Controller 按打勾。"
+                };
+              }
+              return {
+                date: date, time: effTime(date, td, binfo),
+                title: td.name + "可以吃了",
+                desc: "飯後吃 1 包，配水。吃完在 Drug Controller 按打勾。"
+              };
+            }
+          }
+          return null;
+        }
+
         function renderDays() {
           dayPicker.innerHTML = "";
           DAYS.forEach(function (dy) {
@@ -532,8 +634,22 @@
                 // test tap). Ask first so a mis-tap can't erase it.
                 if (!window.confirm("這個已經在 " + state.done[k] + " 完成了，確定要取消打勾嗎？取消後原本的時間會不見。")) return;
                 delete state.done[k];
-              } else state.done[k] = nowTime();
+                render();
+                return;
+              }
+              state.done[k] = nowTime();
               render();
+              // Checking a 綜合包 offers a calendar reminder for the minute
+              // the next dose window opens (actual time + 4 hours), so the
+              // phone itself notifies even with the page closed.
+              if (td.kind === "bao") {
+                var r = reminderAfterBao(state.selected, td, state.done[k]);
+                if (r && reminderDateTime(r) > new Date()) {
+                  if (window.confirm("下一包 " + r.time + " 後可以吃。\n要把 " + r.time + " 提醒加入 iPhone 行事曆嗎？")) {
+                    downloadReminder(r);
+                  }
+                }
+              }
             });
             taskList.appendChild(btn);
           });
@@ -541,6 +657,14 @@
         }
 
         function renderNext(next) {
+          currentReminder = nextBaoReminder();
+          var rBtn = $("remindBtn");
+          if (currentReminder && reminderDateTime(currentReminder) > new Date()) {
+            rBtn.hidden = false;
+            rBtn.textContent = "🔔 " + currentReminder.time + " 提醒我下一包可以吃了（加入行事曆）";
+          } else {
+            rBtn.hidden = true;
+          }
           if (!next) {
             $("nextLabel").textContent = "療程完成";
             $("nextBig").innerHTML = '<span class="done-all">7 天都吃完了 🎉</span>';
@@ -593,6 +717,9 @@
           });
         });
         $("resetBtn").addEventListener("click", function () { state.done = {}; render(); });
+        $("remindBtn").addEventListener("click", function () {
+          if (currentReminder) downloadReminder(currentReminder);
+        });
 
         render();
       })();
