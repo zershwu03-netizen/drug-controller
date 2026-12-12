@@ -197,6 +197,35 @@
       .bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .3s ease;width:0%}
       .prog .left{font-size:13.5px;color:var(--muted);margin-top:5px}
 
+
+      /* ---------- A酸長期追蹤 ---------- */
+      .long-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+      .long-big .num{font-size:42px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+      .long-big .of{font-size:18px;color:var(--muted);font-weight:700}
+      .long-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+      .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
+      .stat .k{font-size:13.5px;color:var(--muted)}
+      .stat .v{font-size:20px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+      .long-note{font-size:14px;color:var(--muted);margin-top:12px}
+      .long-sub{font-size:17px;font-weight:700;margin:20px 0 10px}
+      .sym-row{display:flex;align-items:center;gap:10px;padding:8px 0}
+      .sym-row + .sym-row{border-top:1px solid var(--line)}
+      .sym-name{flex:0 0 76px;font-weight:700;font-size:16px}
+      .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
+      .seg button{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:10px 2px;cursor:pointer;min-height:44px}
+      .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+      .recent{font-size:14.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+      .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .form-grid label{display:block;font-size:14px;color:var(--muted);font-weight:500;min-width:0}
+      .form-grid input{width:100%;min-width:0;margin-top:5px;font-family:inherit;font-size:17px;font-weight:700;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px}
+      .form-grid .wide{grid-column:1/-1}
+      .long-btn{appearance:none;border:0;background:var(--accent);color:#fff;font-family:inherit;font-size:16.5px;font-weight:700;border-radius:999px;padding:13px 20px;cursor:pointer;min-height:50px;width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;text-align:center}
+      .long-btn:active{opacity:.85}
+      .visit-item{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15.5px}
+      .visit-item .vh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:17px}
+      .visit-del{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-family:inherit;font-size:13.5px;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+      @media (max-width:420px){.long-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr 1fr}}
+
       /* ---------- Settings & notes ---------- */
       .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 8px rgba(23,42,56,.04)}
       .times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -288,6 +317,53 @@
         </div>
       </div>
 
+
+      <!-- A 酸長期追蹤 -->
+      <h2 class="section-title">A 酸長期追蹤 <span class="hint">從 12/11 第 1 顆開始</span></h2>
+      <div class="panel">
+        <div class="long-big"><span class="num" id="longCount">1</span><span class="of">/ <span id="longTarget">816</span> 顆</span><span class="of" id="longPct"></span></div>
+        <div class="bar"><i id="longBar"></i></div>
+        <div class="long-grid">
+          <div class="stat"><p class="k">還差</p><p class="v" id="longLeft">—</p></div>
+          <div class="stat"><p class="k">累積劑量</p><p class="v" id="longMg">—</p></div>
+          <div class="stat"><p class="k">已花藥錢</p><p class="v" id="longCost">—</p></div>
+          <div class="stat"><p class="k">吃滿預估總額</p><p class="v" id="longCostTotal">—</p></div>
+        </div>
+        <p class="long-note" id="longNote"></p>
+        <button class="long-btn" id="addTodayBtn" type="button">＋ 今天的 A 酸吃好了（手動加 1 顆）</button>
+        <p class="long-note">上面 7 天療程裡 A 酸打勾會自動計入這裡，取消打勾也會扣回，不會重複算。12/11 第 1 顆如果手機上沒打勾，會自動回填 1 顆；之後超出這 7 天的份，用上面按鈕加。數字不對時改下面「手動修正」。</p>
+
+        <h3 class="long-sub">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span></h3>
+        <div class="sym-row"><span class="sym-name">嘴唇乾</span><div class="seg" data-sym="lip">
+          <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
+        <div class="sym-row"><span class="sym-name">臉乾</span><div class="seg" data-sym="face">
+          <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
+        <div class="sym-row"><span class="sym-name">爆痘</span><div class="seg" data-sym="acne">
+          <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
+        <p class="recent" id="symRecent"></p>
+
+        <h3 class="long-sub">回診／抽血紀錄</h3>
+        <div id="visitList"></div>
+        <div class="form-grid" style="margin-top:14px">
+          <label>回診日期<input type="date" id="visitDate" /></label>
+          <label>下次回診<input type="date" id="visitNext" /></label>
+          <label>肝指數<input type="text" id="visitLiver" placeholder="例：ALT 25" /></label>
+          <label>血脂<input type="text" id="visitLipids" placeholder="例：TG 120" /></label>
+          <label class="wide">備註<input type="text" id="visitNote" placeholder="例：抽血空腹 8 小時、醫生說劑量不變" /></label>
+        </div>
+        <button class="long-btn" id="addVisitBtn" type="button">＋ 加入一筆回診紀錄</button>
+
+        <h3 class="long-sub">劑量與目標設定</h3>
+        <div class="form-grid">
+          <label>每顆 mg<input type="number" id="setMg" min="1" step="1" inputmode="numeric" /></label>
+          <label>每日顆數<input type="number" id="setPerDay" min="1" step="1" inputmode="numeric" /></label>
+          <label>目標總顆數<input type="number" id="setTarget" min="1" step="1" inputmode="numeric" /></label>
+          <label>每顆價格（元）<input type="number" id="setPrice" min="0" step="1" inputmode="numeric" /></label>
+          <label class="wide">手動修正顆數（打勾以外多算／少算的）<input type="number" id="setManual" step="1" inputmode="numeric" /></label>
+        </div>
+        <p class="long-note">12/18 回診後醫生若改劑量，改這裡就好，累積顆數不會不見。目標 816 顆是 68kg × 12 顆的衛教算法，實際吃多久以醫生說的為準。</p>
+      </div>
+
       <!-- 用餐時間 -->
       <h2 class="section-title">用餐時間 <span class="hint">改了會即時更新上面的時間</span></h2>
       <div class="panel">
@@ -315,7 +391,7 @@
       <div class="reset-row">
         <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
       </div>
-      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。綜合包打勾後會問你要不要把下一包的提醒（實際時間＋4 小時）加入 iPhone 行事曆，加入後就算關掉網頁，手機也會準時跳通知。</p>
+      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。A 酸長期追蹤的顆數、狀況與回診紀錄也存在同一支手機裡。綜合包打勾後會問你要不要把下一包的提醒（實際時間＋4 小時）加入 iPhone 行事曆，加入後就算關掉網頁，手機也會準時跳通知。</p>
     </main>
 
     <!-- Widget -->
@@ -364,7 +440,15 @@
         var state = {
           times: { morning: "09:00", noon: "13:30", night: "18:30" },
           done: {},   // "date|taskId" -> "HH:MM" actual time
-          selected: null
+          selected: null,
+          long: {
+            seeded: false,
+            manualPills: 0,       // pills not represented by a checkmark
+            manualLog: {},        // date -> manually added pills that day
+            settings: { mgPerPill: 10, pillsPerDay: 1, targetPills: 816, pricePerPill: 45 },
+            daily: {},            // date -> {lip,face,acne} 0-3
+            visits: [{ date: "2026-12-18", next: "", liver: "", lipids: "", note: "回診抽血，空腹至少 8 小時，只能喝水" }]
+          }
         };
         function loadState() {
           try {
@@ -379,6 +463,19 @@
               }
               if (saved.done && typeof saved.done === "object") state.done = saved.done;
               if (typeof saved.selected === "string") state.selected = saved.selected;
+              if (saved.long && typeof saved.long === "object") {
+                var L = saved.long;
+                if (typeof L.seeded === "boolean") state.long.seeded = L.seeded;
+                if (typeof L.manualPills === "number" && isFinite(L.manualPills)) state.long.manualPills = L.manualPills;
+                if (L.manualLog && typeof L.manualLog === "object") state.long.manualLog = L.manualLog;
+                if (L.daily && typeof L.daily === "object") state.long.daily = L.daily;
+                if (Array.isArray(L.visits)) state.long.visits = L.visits;
+                if (L.settings && typeof L.settings === "object") {
+                  ["mgPerPill", "pillsPerDay", "targetPills", "pricePerPill"].forEach(function (k) {
+                    if (typeof L.settings[k] === "number" && isFinite(L.settings[k]) && L.settings[k] >= 0) state.long.settings[k] = L.settings[k];
+                  });
+                }
+              }
             }
           } catch (e) { /* storage unavailable — fall back to defaults */ }
         }
@@ -387,11 +484,24 @@
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
               times: state.times,
               done: state.done,
-              selected: state.selected
+              selected: state.selected,
+              long: state.long
             }));
           } catch (e) { /* ignore — private mode etc. */ }
         }
         loadState();
+        // Backfill the very first pill (2026-12-11 evening). If that day's
+        // A酸 is already checked it is counted from the checkmark; if not,
+        // count it once manually so the long-term total starts at 1 either
+        // way. Checking that day later converts the manual pill into the
+        // checkmark instead of double-counting (see task click handler).
+        if (!state.long.seeded) {
+          if (!state.done["2026-12-11|a-pm"]) {
+            state.long.manualPills += 1;
+            state.long.manualLog["2026-12-11"] = (state.long.manualLog["2026-12-11"] || 0) + 1;
+          }
+          state.long.seeded = true;
+        }
 
         function todayStr() {
           var n = new Date();
@@ -637,6 +747,13 @@
                 render();
                 return;
               }
+              // If this A酸 pill was already counted manually for that
+              // date (e.g. the 12/11 backfill), convert it to the
+              // checkmark so the long-term total does not double-count.
+              if (td.kind === "a" && state.long.manualLog[state.selected] > 0) {
+                state.long.manualLog[state.selected]--;
+                state.long.manualPills--;
+              }
               state.done[k] = nowTime();
               render();
               // Checking a 綜合包 offers a calendar reminder for the minute
@@ -702,6 +819,83 @@
           $("wProg").innerHTML = "A 酸 <b>" + c.a + "/" + TOTALS.a + "</b>・綜合包 <b>" + c.bao + "/" + TOTALS.bao + "</b>・凝膠 <b>" + c.gel + "/" + TOTALS.gel + "</b>";
         }
 
+
+        // ---------- A酸長期追蹤 ----------
+        function cumulativeA() {
+          return Math.max(0, state.long.manualPills + counts().a);
+        }
+        function money(n) { return "NT$" + Math.round(n).toLocaleString("en-US"); }
+        function escapeHtml(t) {
+          return String(t == null ? "" : t).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+          });
+        }
+        function setInput(id, val) {
+          var el = $(id);
+          if (document.activeElement !== el) el.value = val;
+        }
+        function renderLong() {
+          var set = state.long.settings;
+          var cum = cumulativeA();
+          var target = Math.max(1, set.targetPills || 1);
+          var pct = cum / target * 100;
+          $("longCount").textContent = cum;
+          $("longTarget").textContent = target;
+          $("longPct").textContent = "（" + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + "%）";
+          $("longBar").style.width = Math.min(100, pct) + "%";
+          var left = Math.max(0, target - cum);
+          $("longLeft").textContent = left + " 顆";
+          $("longMg").textContent = (cum * set.mgPerPill).toLocaleString("en-US") + " mg";
+          $("longCost").textContent = money(cum * set.pricePerPill);
+          $("longCostTotal").textContent = money(target * set.pricePerPill);
+          var perDay = Math.max(1, set.pillsPerDay || 1);
+          var daysLeft = Math.ceil(left / perDay);
+          $("longNote").textContent = left === 0
+            ? "已達目標顆數，之後怎麼吃聽醫生的。"
+            : "照每天 " + perDay + " 顆、每顆 " + set.mgPerPill + "mg 算，還要約 " + daysLeft + " 天（約 " + Math.round(daysLeft / 30 * 10) / 10 + " 個月），剩下的藥錢約 " + money(left * set.pricePerPill) + "。";
+          // symptoms: selected course day, or today once the 7 days are over
+          var symKey = dayMeta(todayStr()) ? state.selected : todayStr();
+          var meta = dayMeta(symKey);
+          $("symDate").textContent = "（記在 " + (meta ? "12/" + meta.d : symKey.slice(5).replace("-", "/")) + "）";
+          var rec = state.long.daily[symKey] || {};
+          document.querySelectorAll(".seg[data-sym]").forEach(function (seg) {
+            var field = seg.getAttribute("data-sym");
+            seg.querySelectorAll("button").forEach(function (b) {
+              b.setAttribute("aria-pressed", String(rec[field]) === b.getAttribute("data-val") ? "true" : "false");
+            });
+          });
+          var labels = ["無", "輕", "中", "重"];
+          var dates = Object.keys(state.long.daily).sort().slice(-7);
+          $("symRecent").innerHTML = dates.length
+            ? "最近紀錄：" + dates.map(function (d) {
+                var r = state.long.daily[d] || {};
+                function v(f) { return r[f] == null ? "—" : labels[r[f]]; }
+                return d.slice(5).replace("-", "/") + " 唇" + v("lip") + "・臉" + v("face") + "・痘" + v("acne");
+              }).join("；")
+            : "還沒紀錄，點上面三排就可以記，不記也沒關係。";
+          // visits
+          var vl = $("visitList");
+          vl.innerHTML = state.long.visits.length ? "" : '<p class="long-note">還沒有回診紀錄。</p>';
+          state.long.visits.forEach(function (vst, idx) {
+            var div = document.createElement("div");
+            div.className = "visit-item";
+            var parts = [];
+            if (vst.liver) parts.push("肝指數：" + escapeHtml(vst.liver));
+            if (vst.lipids) parts.push("血脂：" + escapeHtml(vst.lipids));
+            if (vst.next) parts.push("下次回診：" + escapeHtml(vst.next));
+            if (vst.note) parts.push(escapeHtml(vst.note));
+            div.innerHTML = '<div class="vh"><span>' + escapeHtml(vst.date || "未填日期") + '</span>' +
+              '<button type="button" class="visit-del" data-del="' + idx + '">刪除</button></div>' +
+              (parts.length ? "<p>" + parts.join("<br>") + "</p>" : "");
+            vl.appendChild(div);
+          });
+          setInput("setMg", set.mgPerPill);
+          setInput("setPerDay", set.pillsPerDay);
+          setInput("setTarget", set.targetPills);
+          setInput("setPrice", set.pricePerPill);
+          setInput("setManual", state.long.manualPills);
+        }
+
         function render() {
           saveState();
           var next = findNext();
@@ -709,6 +903,7 @@
           renderTasks(next);
           renderNext(next);
           renderProgress();
+          renderLong();
         }
 
         [["timeMorning", "morning"], ["timeNoon", "noon"], ["timeNight", "night"]].forEach(function (pair) {
@@ -719,6 +914,62 @@
         $("resetBtn").addEventListener("click", function () { state.done = {}; render(); });
         $("remindBtn").addEventListener("click", function () {
           if (currentReminder) downloadReminder(currentReminder);
+        });
+
+
+        // ---------- 長期追蹤操作 ----------
+        $("addTodayBtn").addEventListener("click", function () {
+          var t = todayStr();
+          if (state.done[key(t, "a-pm")]) {
+            window.alert("今天的 A 酸已經在上面打勾計入了，不用再手動加。");
+            return;
+          }
+          var already = state.long.manualLog[t] || 0;
+          if (already >= Math.max(1, state.long.settings.pillsPerDay || 1)) {
+            if (!window.confirm("今天已經手動加過 " + already + " 顆了，確定再加 1 顆嗎？")) return;
+          }
+          state.long.manualLog[t] = already + 1;
+          state.long.manualPills++;
+          render();
+        });
+        document.querySelectorAll(".seg[data-sym] button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var field = b.parentElement.getAttribute("data-sym");
+            var symKey = dayMeta(todayStr()) ? state.selected : todayStr();
+            if (!state.long.daily[symKey]) state.long.daily[symKey] = {};
+            state.long.daily[symKey][field] = +b.getAttribute("data-val");
+            render();
+          });
+        });
+        $("addVisitBtn").addEventListener("click", function () {
+          var date = $("visitDate").value || todayStr();
+          state.long.visits.push({
+            date: date,
+            next: $("visitNext").value || "",
+            liver: $("visitLiver").value.trim(),
+            lipids: $("visitLipids").value.trim(),
+            note: $("visitNote").value.trim()
+          });
+          state.long.visits.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+          ["visitDate", "visitNext", "visitLiver", "visitLipids", "visitNote"].forEach(function (id) { $(id).value = ""; });
+          render();
+        });
+        $("visitList").addEventListener("click", function (e) {
+          var idx = e.target.getAttribute && e.target.getAttribute("data-del");
+          if (idx == null) return;
+          if (!window.confirm("確定刪除這筆回診紀錄嗎？")) return;
+          state.long.visits.splice(+idx, 1);
+          render();
+        });
+        [["setMg", "mgPerPill"], ["setPerDay", "pillsPerDay"], ["setTarget", "targetPills"], ["setPrice", "pricePerPill"]].forEach(function (pair) {
+          $(pair[0]).addEventListener("change", function (e) {
+            var v = parseFloat(e.target.value);
+            if (isFinite(v) && v >= 0) { state.long.settings[pair[1]] = v; render(); }
+          });
+        });
+        $("setManual").addEventListener("change", function (e) {
+          var v = parseInt(e.target.value, 10);
+          if (isFinite(v)) { state.long.manualPills = v; render(); }
         });
 
         render();
