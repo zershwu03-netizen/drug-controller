@@ -180,6 +180,15 @@
       .task .winline{font-size:13px;color:var(--accent);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
       .task .suggline{font-size:13px;color:var(--red);font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
       .task .mealline{font-size:13px;color:var(--amber);font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+      .task .countline{font-size:13px;color:var(--muted);font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
+      .task.st-open{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+      .task.st-due{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+      .task.st-over{border-color:var(--red);background:rgba(200,40,40,.08)}
+      .task.st-wait .winline,.task.st-wait .suggline,.task.st-wait .mealline{opacity:.55}
+      #toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:#1f2937;color:#fff;border-radius:14px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50}
+      #toast[hidden]{display:none}
+      #toast button{background:none;border:0;color:#7dd3a8;font-family:inherit;font-size:15px;font-weight:700;padding:6px 4px;cursor:pointer}
+      .backup-warn{color:var(--amber);font-weight:700}
       .task.is-done{background:var(--surface-2)}
       .task.is-done .check{background:var(--accent)}
       .task.is-done .name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
@@ -291,7 +300,7 @@
       <!-- 回診抽血（最上方） -->
       <div class="visit" id="visitStrip">
         <span class="dot" aria-hidden="true"></span>
-        <p><strong>12/18（五）回診抽血</strong> — 板橋四維皮膚科，下午或晚上去。抽血要<strong>空腹至少 8 小時</strong>，只能喝水，前一晚先算好最後進食時間。</p>
+        <p><strong>12/18（五）回診抽血</strong> — 板橋四維皮膚科，下午或晚上去。抽血要<strong>空腹至少 8 小時</strong>，只能喝水，前一晚先算好最後進食時間。<span id="visitCount" style="display:block;margin-top:2px"></span></p>
       </div>
 
       <!-- 日期 -->
@@ -389,7 +398,7 @@
 
       <h2 class="section-title">紀錄備份</h2>
       <div class="panel">
-        <p class="times-note" style="margin-top:0">打勾、A 酸顆數與回診紀錄只存在這支手機。換手機或清瀏覽器資料前，先匯出備份；匯入會覆蓋目前紀錄，匯入前會先問你確認。</p>
+        <p class="times-note" style="margin-top:0">打勾、A 酸顆數與回診紀錄只存在這支手機。換手機或清瀏覽器資料前，先匯出備份；匯入會覆蓋目前紀錄，匯入前會先問你確認。<span id="backupNote" style="display:block;margin-top:4px"></span></p>
         <div class="backup-row">
           <button type="button" id="exportBtn">匯出備份</button>
           <label for="importFile">匯入備份</label>
@@ -397,6 +406,7 @@
         </div>
       </div>
 
+      <div id="toast" hidden><span id="toastText"></span><button type="button" id="toastUndo">復原</button></div>
       <div class="reset-row">
         <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
       </div>
@@ -450,6 +460,7 @@
           times: { morning: "09:00", noon: "13:30", night: "18:30" },
           done: {},   // "date|taskId" -> "HH:MM" actual time
           selected: null,
+          meta: { lastExport: "" },
           long: {
             seeded: false,
             manualPills: 0,       // pills not represented by a checkmark
@@ -474,6 +485,7 @@
               }
               if (saved.done && typeof saved.done === "object") state.done = saved.done;
               if (typeof saved.selected === "string") state.selected = saved.selected;
+              if (saved.meta && typeof saved.meta.lastExport === "string") state.meta.lastExport = saved.meta.lastExport;
               if (saved.long && typeof saved.long === "object") {
                 var L = saved.long;
                 if (typeof L.seeded === "boolean") state.long.seeded = L.seeded;
@@ -491,6 +503,7 @@
               times: state.times,
               done: state.done,
               selected: state.selected,
+              meta: state.meta,
               long: state.long
             }));
           } catch (e) { /* ignore — private mode etc. */ }
@@ -671,6 +684,8 @@
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          state.meta.lastExport = todayStr();
+          render();
         }
         // The next undone 綜合包 from the selected day onward, for the
         // persistent reminder button in the hero card.
@@ -698,6 +713,45 @@
           return null;
         }
 
+        function fmtDur(mins) {
+          mins = Math.max(0, Math.round(mins));
+          if (mins < 60) return mins + " 分鐘";
+          return Math.floor(mins / 60) + " 小時" + (mins % 60 ? " " + (mins % 60) + " 分" : "");
+        }
+        var toastTimer = null, toastUndoFn = null;
+        function showToast(text, undoFn) {
+          $("toastText").textContent = text;
+          toastUndoFn = undoFn;
+          $("toast").hidden = false;
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { $("toast").hidden = true; toastUndoFn = null; }, 6000);
+        }
+        $("toastUndo").addEventListener("click", function () {
+          $("toast").hidden = true;
+          if (toastUndoFn) toastUndoFn();
+          toastUndoFn = null;
+        });
+        function renderVisitCount() {
+          var el = $("visitCount"); if (!el) return;
+          var target = new Date(2026, 11, 18, 14, 0, 0);
+          var fastStart = new Date(2026, 11, 18, 6, 0, 0);
+          var now = new Date();
+          if (now >= target) { el.textContent = "就是今天下午，記得帶健保卡。"; return; }
+          var mins = (target - now) / 60000;
+          var txt = "距離回診約 " + fmtDur(mins) + "（12/18 14:00）";
+          if (now < fastStart) txt += "；12/18 06:00 後禁食、只能喝水";
+          else txt += "；已進入空腹時段，只能喝水";
+          el.textContent = txt;
+        }
+        function renderBackupNote() {
+          var el = $("backupNote"); if (!el) return;
+          var last = state.meta.lastExport;
+          if (!last) { el.innerHTML = '<span class="backup-warn">還沒匯出過備份，建議先匯出一次存好。</span>'; return; }
+          var days = Math.floor((new Date(todayStr()) - new Date(last)) / 86400000);
+          el.innerHTML = days >= 30
+            ? '<span class="backup-warn">上次備份是 ' + days + ' 天前，建議再匯出一次。</span>'
+            : "上次備份：" + last;
+        }
         function renderDays() {
           dayPicker.innerHTML = "";
           DAYS.forEach(function (dy) {
@@ -729,21 +783,25 @@
             var isDone = !!state.done[k];
             var isNext = next && next.day.date === state.selected && next.task.id === td.id;
             var bi = binfo[td.id];
-            var winHtml = "";
+            var winHtml = "", stClass = "";
             if (td.kind === "bao" && bi && bi.win && !isDone) {
-              var status = "";
+              var status = "", count = "";
               if (state.selected === todayStr()) {
                 var nowM = toMin(nowTime());
-                if (nowM >= toMin(bi.win[0]) && nowM <= toMin(bi.win[1])) status = "・現在可吃";
-                else if (nowM > toMin(bi.win[1])) status = "・已超過窗口，盡快吃";
+                var w0 = toMin(bi.win[0]), w1 = toMin(bi.win[1]), sg = toMin(bi.sugg);
+                if (nowM < w0) { stClass = " st-wait"; count = "還有 " + fmtDur(w0 - nowM) + " 到可吃時間"; }
+                else if (nowM < sg) { stClass = " st-open"; status = "・現在可吃"; count = "建議時間還有 " + fmtDur(sg - nowM); }
+                else if (nowM <= w1) { stClass = " st-due"; status = "・已到建議時間"; count = "窗口還剩 " + fmtDur(w1 - nowM); }
+                else { stClass = " st-over"; status = "・已超過窗口，盡快吃"; count = "已超過 " + fmtDur(nowM - w1); }
               }
               winHtml = '<span class="winline" style="display:block">可吃 ' + bi.win[0] + '–' + bi.win[1] + "</span>" +
                 '<span class="suggline" style="display:block">建議 ' + bi.sugg + status + "</span>" +
-                '<span class="mealline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>';
+                '<span class="mealline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>' +
+                (count ? '<span class="countline" style="display:block">' + count + "</span>" : "");
             }
             var btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "task" + (isDone ? " is-done" : "") + (isNext ? " is-next" : "");
+            btn.className = "task" + (isDone ? " is-done" : "") + (isNext ? " is-next" : "") + stClass;
             btn.setAttribute("aria-pressed", isDone ? "true" : "false");
             btn.innerHTML =
               '<span class="check" aria-hidden="true">' + (isDone ? "✓" : "") + "</span>" +
@@ -753,12 +811,10 @@
               '<span class="stamp" style="display:block">' + (isDone ? state.done[k] + " 已完成" : "") + "</span></span>";
             btn.addEventListener("click", function () {
               if (state.done[k]) {
-                // Re-tapping a completed dose used to silently overwrite the
-                // real time it was taken (e.g. 19:50 became 21:47 after a
-                // test tap). Ask first so a mis-tap can't erase it.
-                if (!window.confirm("這個已經在 " + state.done[k] + " 完成了，確定要取消打勾嗎？取消後原本的時間會不見。")) return;
+                var prevTime = state.done[k];
                 delete state.done[k];
                 render();
+                showToast("已取消「" + td.name + "」打勾", function () { state.done[k] = prevTime; render(); });
                 return;
               }
               // If this A酸 pill was already counted manually for that
@@ -770,6 +826,7 @@
               }
               state.done[k] = nowTime();
               render();
+              showToast("「" + td.name + "」" + state.done[k] + " 已完成", function () { delete state.done[k]; render(); });
               // Checking a 綜合包 offers a calendar reminder for the minute
               // the next dose window opens (actual time + 4 hours), so the
               // phone itself notifies even with the page closed.
@@ -907,7 +964,16 @@
           renderNext(next);
           renderProgress();
           renderLong();
+          renderVisitCount();
+          renderBackupNote();
         }
+        // Live countdown: refresh time-sensitive bits every 30 seconds.
+        // Minute-level is enough for medication windows; per-second
+        // ticking would just distract.
+        setInterval(function () {
+          renderTasks(findNext());
+          renderVisitCount();
+        }, 30000);
 
         [["timeMorning", "morning"], ["timeNoon", "noon"], ["timeNight", "night"]].forEach(function (pair) {
           $(pair[0]).addEventListener("change", function (e) {
@@ -979,7 +1045,7 @@
         });
 
         $("exportBtn").addEventListener("click", function () {
-          var blob = new Blob([JSON.stringify({ times: state.times, done: state.done, selected: state.selected, long: state.long }, null, 2)], { type: "application/json" });
+          var blob = new Blob([JSON.stringify({ times: state.times, done: state.done, selected: state.selected, meta: state.meta, long: state.long }, null, 2)], { type: "application/json" });
           var url = URL.createObjectURL(blob);
           var a = document.createElement("a");
           a.href = url; a.download = "drug-controller-backup-" + todayStr() + ".json";
