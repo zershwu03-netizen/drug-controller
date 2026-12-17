@@ -179,6 +179,7 @@
       .task .stamp{font-size:13px;color:var(--accent);font-weight:500;min-height:18px;font-variant-numeric:tabular-nums}
       .task .winline{font-size:13px;color:var(--accent);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
       .task .suggline{font-size:13px;color:var(--red);font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+      .task .mealline{font-size:13px;color:var(--amber);font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
       .task.is-done{background:var(--surface-2)}
       .task.is-done .check{background:var(--accent)}
       .task.is-done .name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
@@ -738,7 +739,7 @@
               }
               winHtml = '<span class="winline" style="display:block">可吃 ' + bi.win[0] + '–' + bi.win[1] + "</span>" +
                 '<span class="suggline" style="display:block">建議 ' + bi.sugg + status + "</span>" +
-                '<span class="winline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>';
+                '<span class="mealline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>';
             }
             var btn = document.createElement("button");
             btn.type = "button";
