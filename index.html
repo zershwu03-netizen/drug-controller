@@ -103,6 +103,16 @@
       .next .what{font-size:22px;font-weight:700}
       .next .sub{margin-top:8px;font-size:15px;opacity:.9}
       .next .done-all{font-size:24px;font-weight:700;margin-top:6px}
+      .next.compact{padding:16px 18px 14px;border-radius:20px;margin-top:14px}
+      .next.compact .time{font-size:30px}
+      .next.compact .what{font-size:19px}
+      details.fold{margin-top:14px}
+      details.fold>summary{cursor:pointer;font-weight:700;font-size:16.5px;padding:10px 2px;list-style:none}
+      details.fold>summary::-webkit-details-marker{display:none}
+      details.fold>summary::after{content:" ▾";color:var(--muted)}
+      details.fold[open]>summary::after{content:" ▴"}
+      .backup-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .backup-row button,.backup-row label{flex:1;min-width:140px;text-align:center;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;border-radius:999px;padding:11px 14px;cursor:pointer;min-height:46px;display:flex;align-items:center;justify-content:center}
       .remind-btn{
         appearance:none;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);
         color:#fff;font-family:inherit;font-size:16px;font-weight:700;border-radius:999px;
@@ -276,8 +286,17 @@
   </head>
   <body>
     <main id="app">
+      <!-- 今日待辦 -->
+      <h2 class="section-title" style="margin-top:2px"><span id="taskTitle">今天要做的</span><span class="hint" id="taskCount"></span></h2>
+      <div class="tasks" id="taskList"></div>
+      <div class="day-done" id="dayDone" hidden>這天全部完成了 🎉</div>
+
+      <!-- 日期 -->
+      <h2 class="section-title">療程 7 天 <span class="hint">12/11 – 12/17</span></h2>
+      <div class="days" id="dayPicker" role="group" aria-label="選擇日期"></div>
+
       <!-- 下一次吃藥 -->
-      <section class="next" aria-live="polite">
+      <section class="next compact" aria-live="polite">
         <p class="label" id="nextLabel">下一次</p>
         <div class="big" id="nextBig">
           <span class="time" id="nextTime">18:30</span>
@@ -287,19 +306,10 @@
         <button class="remind-btn" id="remindBtn" type="button" hidden>🔔 加入行事曆提醒</button>
       </section>
 
-      <div class="visit">
+      <div class="visit" id="visitStrip">
         <span class="dot" aria-hidden="true"></span>
         <p><strong>12/18（五）回診抽血</strong> — 板橋四維皮膚科，下午或晚上去。抽血要<strong>空腹至少 8 小時</strong>，只能喝水，前一晚先算好最後進食時間。</p>
       </div>
-
-      <!-- 日期 -->
-      <h2 class="section-title">療程 7 天 <span class="hint">12/11 – 12/17</span></h2>
-      <div class="days" id="dayPicker" role="group" aria-label="選擇日期"></div>
-
-      <!-- 今日待辦 -->
-      <h2 class="section-title"><span id="taskTitle">今天要做的</span><span class="hint" id="taskCount"></span></h2>
-      <div class="tasks" id="taskList"></div>
-      <div class="day-done" id="dayDone" hidden>這天全部完成了 🎉</div>
 
       <!-- 進度 -->
       <h2 class="section-title">總進度</h2>
@@ -337,7 +347,8 @@
         <button class="long-btn" id="addTodayBtn" type="button" hidden>＋ 今天的 A 酸吃好了（加 1 顆）</button>
         <p class="long-note" id="addTodayNote">療程期間（12/11–12/17）不用手動加：上方 A 酸打勾就會自動計入這裡。</p>
 
-        <h3 class="long-sub">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span> <span class="hint" style="font-size:14px;color:var(--muted);font-weight:400">點了就自動儲存，不用按儲存</span> <span class="saved-tag" id="symSaved" style="font-size:14px"></span></h3>
+        <details class="fold" id="symFold"><summary>今天的狀況（可選，不記也沒關係）</summary>
+        <h3 class="long-sub" style="margin-top:6px">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span> <span class="hint" style="font-size:14px;color:var(--muted);font-weight:400">點了就自動儲存，不用按儲存</span> <span class="saved-tag" id="symSaved" style="font-size:14px"></span></h3>
         <div class="sym-row"><span class="sym-name">嘴唇乾</span><div class="seg" data-sym="lip">
           <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
         <div class="sym-row"><span class="sym-name">臉乾</span><div class="seg" data-sym="face">
@@ -345,6 +356,7 @@
         <div class="sym-row"><span class="sym-name">爆痘</span><div class="seg" data-sym="acne">
           <button type="button" data-val="0">無</button><button type="button" data-val="1">輕</button><button type="button" data-val="2">中</button><button type="button" data-val="3">重</button></div></div>
         <p class="recent" id="symRecent"></p>
+        </details>
 
         <h3 class="long-sub">回診／抽血紀錄</h3>
         <div id="visitList"></div>
@@ -367,7 +379,7 @@
           <label>午餐後<input type="time" id="timeNoon" value="13:30" /></label>
           <label>晚餐後<input type="time" id="timeNight" value="18:30" /></label>
         </div>
-        <p class="times-note">點了綜合包打勾之後，下一包會照你實際吃的時間自動計算，維持間隔 4–8 小時；A 酸固定跟晚餐後那包一起，會跟著晚包的時間走。</p>
+        <p class="times-note">點了綜合包打勾之後，下一包會照你實際吃的時間自動計算，顯示可吃窗口（＋4–8 小時）與建議時間（＋6 小時，太晚會提前到睡前）；A 酸固定跟晚餐後那包一起，會跟著晚包的時間走。</p>
       </div>
 
       <!-- 注意事項 -->
@@ -377,16 +389,26 @@
           <li><span class="n-ico" aria-hidden="true">🌙</span><p><strong>第一天從晚上開始</strong>：12/11 只吃晚餐後那包綜合包＋A 酸、擦晚上的凝膠就好，早、午的份不用補吃補擦。</p></li>
           <li><span class="n-ico" aria-hidden="true">💊</span><p><strong>A 酸要配餐吃</strong>，跟晚餐一起，不要空腹。初期可能爆痘、皮膚變乾，護唇膏和保濕要跟上。</p></li>
           <li><span class="n-ico" aria-hidden="true">🧴</span><p><strong>這 7 天保養簡單就好</strong>：早上 Torriden 精華＋乳霜＋防曬，晚上 Torriden＋CeraVe 或 B5+。A 醇、杜鵑花酸等活性先停。</p></li>
-          <li><span class="n-ico" aria-hidden="true">⏰</span><p><strong>綜合包別連著吃</strong>，每包至少間隔 4 小時。真的漏了一包，下一個時段照常吃就好，不要一次補兩包。</p></li>
+          <li><span class="n-ico" aria-hidden="true">⏰</span><p><strong>綜合包別連著吃</strong>，每包間隔 4–8 小時，建議約 6 小時。真的漏了一包，下一個時段照常吃就好，不要一次補兩包。</p></li>
           <li><span class="n-ico" aria-hidden="true">🩸</span><p><strong>服藥期間不能捐血</strong>；有傷口的手術或除痣要先問醫師是否停藥，皮秒、水飛梭這類沒有大傷口的不影響。</p></li>
           <li><span class="n-ico" aria-hidden="true">📋</span><p><strong>處方內容</strong>：A 酸 Isotretinoin 10mg（台廠）每日 1 顆；綜合包 Cephalexin 500mg＋Dexamethasone 0.75mg＋Famotidine 20mg，每日 3 包；外用 Clindamycin 凝膠（樂淨）每日 2 次。</p></li>
         </ul>
       </div>
 
+      <h2 class="section-title">紀錄備份</h2>
+      <div class="panel">
+        <p class="times-note" style="margin-top:0">打勾、A 酸顆數與回診紀錄只存在這支手機。換手機或清瀏覽器資料前，先匯出備份；匯入會覆蓋目前紀錄，匯入前會先問你確認。</p>
+        <div class="backup-row">
+          <button type="button" id="exportBtn">匯出備份</button>
+          <label for="importFile">匯入備份</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
       <div class="reset-row">
         <button class="reset-btn" id="resetBtn" type="button">全部打勾清除，重來</button>
       </div>
-      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。A 酸長期追蹤的顆數、狀況與回診紀錄也存在同一支手機裡。綜合包打勾後會問你要不要把下一包的提醒（實際時間＋4 小時）加入 iPhone 行事曆，加入後就算關掉網頁，手機也會準時跳通知。</p>
+      <p class="foot">打勾和時間會自動存在這支手機的瀏覽器裡，關掉再打開還在；換手機或清掉瀏覽器資料就會不見。打勾後再點一次會先問你確認，不會直接把原本的時間蓋掉。A 酸長期追蹤的顆數、狀況與回診紀錄也存在同一支手機裡。綜合包打勾後會問你要不要把下一包的建議時間（上一包＋6 小時，可吃窗口為＋4–8 小時）加入 iPhone 行事曆；晚包吃完不問隔天早包提醒。</p>
     </main>
 
     <!-- Widget -->
@@ -512,9 +534,10 @@
         }
         // Default selected day: today if inside the course, otherwise the first day.
         // Keep the saved day if it is still a valid course day.
-        if (!dayMeta(state.selected)) {
-          var t = todayStr();
-          state.selected = dayMeta(t) ? t : DAYS[0].date;
+        if (dayMeta(todayStr())) {
+          state.selected = todayStr();
+        } else if (!dayMeta(state.selected)) {
+          state.selected = DAYS[0].date;
         }
 
         var $ = function (id) { return document.getElementById(id); };
@@ -554,14 +577,18 @@
             var sched = state.times[td.slot];
             var eff = sched, win = null, adjusted = false;
             if (prevActual) {
-              var lo = toMin(prevActual) + 240;  // +4h
-              var hi = toMin(prevActual) + 480;  // +8h
-              var e = Math.min(Math.max(toMin(sched), lo), hi);
-              eff = toHHMM(e);
-              adjusted = e !== toMin(sched);
+              var lo = toMin(prevActual) + 240;  // +4h earliest
+              var hi = toMin(prevActual) + 480;  // +8h latest
+              // Suggested: +6h, but if lunch was late, pull it earlier
+              // so the evening dose does not run past bedtime (22:00 cap,
+              // never before the +4h window opens).
+              var sugg = Math.max(lo, Math.min(toMin(prevActual) + 360, 22 * 60));
+              sugg = Math.min(sugg, hi);
+              eff = toHHMM(sugg);
+              adjusted = sugg !== toMin(sched);
               win = [toHHMM(lo), toHHMM(hi)];
             }
-            info[td.id] = { eff: eff, adjusted: adjusted, win: win, prevActual: prevActual };
+            info[td.id] = { eff: eff, sugg: eff, adjusted: adjusted, win: win, prevActual: prevActual };
             prevActual = state.done[key(date, td.id)] || null;
           });
           return info;
@@ -610,18 +637,16 @@
         // Morning/noon: 4 hours after the actual time taken.
         // Evening: next morning at the breakfast time (no night dose).
         function reminderAfterBao(date, td, actual) {
-          if (td.slot === "night") {
-            var nd = addDays(date, 1);
-            if (!dayMeta(nd)) return null;
-            return { date: nd, time: state.times.morning, durationMins: 5, title: "綜合包（早）可以吃了", desc: "早餐後吃 1 包，配水。吃完在 Drug Controller 按打勾。" };
-          }
-          var mins = toMin(actual) + 240;
-          var rDate = mins >= 1440 ? addDays(date, 1) : date;
+          // Evening dose: no next-morning reminder prompt (user request).
+          if (td.slot === "night") return null;
+          var lo = toMin(actual) + 240, hi = toMin(actual) + 480;
+          var sugg = Math.min(Math.max(lo, Math.min(toMin(actual) + 360, 22 * 60)), hi);
+          var rDate = sugg >= 1440 ? addDays(date, 1) : date;
           var nextName = td.slot === "morning" ? "綜合包（午）" : "綜合包（晚）＋A 酸";
           return {
-            date: rDate, time: toHHMM(mins), durationMins: 240,
-            title: nextName + "可以吃了",
-            desc: "上一包 " + actual + " 吃的，現在滿 4 小時，" + toHHMM(toMin(actual) + 480) + " 前吃都可以。吃完在 Drug Controller 按打勾。"
+            date: rDate, time: toHHMM(sugg), durationMins: Math.max(5, hi - sugg),
+            title: nextName + "建議現在吃",
+            desc: "上一包 " + actual + " 吃的。可吃窗口 " + toHHMM(lo) + "–" + toHHMM(hi) + "（間隔 4–8 小時），現在約 6 小時是建議時間。飯後吃，吃完在 Drug Controller 按打勾。"
           };
         }
         function downloadReminder(r) {
@@ -669,16 +694,13 @@
               var bi = binfo[td.id];
               if (bi && bi.win) {
                 return {
-                  date: date, time: bi.win[0], durationMins: 240,
-                  title: td.name + "可以吃了",
-                  desc: "上一包 " + bi.prevActual + " 吃的，現在滿 4 小時，" + bi.win[1] + " 前吃都可以。吃完在 Drug Controller 按打勾。"
+                  date: date, time: bi.sugg, durationMins: Math.max(5, toMin(bi.win[1]) - toMin(bi.sugg)),
+                  title: td.name + "建議現在吃",
+                  desc: "上一包 " + bi.prevActual + " 吃的。可吃窗口 " + bi.win[0] + "–" + bi.win[1] + "（間隔 4–8 小時），現在是建議時間。飯後吃，吃完在 Drug Controller 按打勾。"
                 };
               }
-              return {
-                date: date, time: effTime(date, td, binfo), durationMins: 5,
-                title: td.name + "可以吃了",
-                desc: "飯後吃 1 包，配水。吃完在 Drug Controller 按打勾。"
-              };
+              // First dose of the day (morning): no calendar reminder.
+              return null;
             }
           }
           return null;
@@ -717,7 +739,14 @@
             var bi = binfo[td.id];
             var winHtml = "";
             if (td.kind === "bao" && bi && bi.win && !isDone) {
-              winHtml = '<span class="winline" style="display:block">上一包 ' + bi.prevActual + ' 吃・這包 ' + bi.win[0] + '–' + bi.win[1] + ' 可吃' + (bi.adjusted ? '（時間已自動調整）' : '') + "</span>";
+              var status = "";
+              if (state.selected === todayStr()) {
+                var nowM = toMin(nowTime());
+                if (nowM < toMin(bi.win[0])) status = "・還沒到窗口";
+                else if (nowM <= toMin(bi.win[1])) status = "・現在可吃";
+                else status = "・已超過窗口，盡快吃";
+              }
+              winHtml = '<span class="winline" style="display:block">上一包 ' + bi.prevActual + ' 吃・可吃 ' + bi.win[0] + '–' + bi.win[1] + '・建議 ' + bi.sugg + status + "</span>";
             }
             var btn = document.createElement("button");
             btn.type = "button";
@@ -754,7 +783,7 @@
               if (td.kind === "bao") {
                 var r = reminderAfterBao(state.selected, td, state.done[k]);
                 if (r && reminderDateTime(r) > new Date()) {
-                  if (window.confirm("下一包 " + r.time + " 後可以吃。\n要把 " + r.time + " 提醒加入 iPhone 行事曆嗎？")) {
+                  if (window.confirm("下一包建議 " + r.time + " 吃（窗口內都可以）。\n要把 " + r.time + " 提醒加入 iPhone 行事曆嗎？")) {
                     downloadReminder(r);
                   }
                 }
@@ -770,7 +799,7 @@
           var rBtn = $("remindBtn");
           if (currentReminder && reminderDateTime(currentReminder) > new Date()) {
             rBtn.hidden = false;
-            rBtn.textContent = "🔔 " + currentReminder.time + " 提醒我下一包可以吃了（加入行事曆）";
+            rBtn.textContent = "🔔 " + currentReminder.time + " 提醒我吃下一包（加入行事曆）";
           } else {
             rBtn.hidden = true;
           }
@@ -895,6 +924,8 @@
 
         function render() {
           saveState();
+          var vs = $("visitStrip");
+          if (vs) vs.hidden = todayStr() > "2026-12-18";
           var next = findNext();
           renderDays();
           renderTasks(next);
@@ -973,6 +1004,38 @@
           if (!window.confirm("確定刪除這筆回診紀錄嗎？")) return;
           state.long.visits.splice(+idx, 1);
           render();
+        });
+
+        $("exportBtn").addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify({ times: state.times, done: state.done, selected: state.selected, long: state.long }, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "drug-controller-backup-" + todayStr() + ".json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        });
+        $("importFile").addEventListener("change", function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var data = JSON.parse(String(reader.result));
+              if (!data || typeof data !== "object" || !data.done || !data.long) throw new Error("bad");
+              if (!window.confirm("匯入會覆蓋目前手機裡的紀錄，確定嗎？")) return;
+              if (data.times) state.times = data.times;
+              state.done = data.done;
+              if (data.selected) state.selected = data.selected;
+              state.long = data.long;
+              $("timeMorning").value = state.times.morning;
+              $("timeNoon").value = state.times.noon;
+              $("timeNight").value = state.times.night;
+              render();
+              window.alert("備份已匯入。");
+            } catch (err) { window.alert("這個檔案讀不出來，沒有更動任何紀錄。"); }
+            e.target.value = "";
+          };
+          reader.readAsText(f);
         });
 
         render();
