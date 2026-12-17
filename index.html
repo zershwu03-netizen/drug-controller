@@ -789,15 +789,14 @@
               if (state.selected === todayStr()) {
                 var nowM = toMin(nowTime());
                 var w0 = toMin(bi.win[0]), w1 = toMin(bi.win[1]), sg = toMin(bi.sugg);
-                if (nowM < w0) { stClass = " st-wait"; count = "還有 " + fmtDur(w0 - nowM) + " 到可吃時間"; }
-                else if (nowM < sg) { stClass = " st-open"; status = "・現在可吃"; count = "建議時間還有 " + fmtDur(sg - nowM); }
-                else if (nowM <= w1) { stClass = " st-due"; status = "・已到建議時間"; count = "窗口還剩 " + fmtDur(w1 - nowM); }
+                if (nowM < w0) { stClass = " st-wait"; count = "還有 " + fmtDur(w0 - nowM); }
+                else if (nowM < sg) { stClass = " st-open"; status = "・現在可吃"; count = "距建議 " + fmtDur(sg - nowM); }
+                else if (nowM <= w1) { stClass = " st-due"; status = "・已到建議時間"; count = "窗口剩 " + fmtDur(w1 - nowM); }
                 else { stClass = " st-over"; status = "・已超過窗口，盡快吃"; count = "已超過 " + fmtDur(nowM - w1); }
               }
-              winHtml = '<span class="winline" style="display:block">可吃 ' + bi.win[0] + '–' + bi.win[1] + "</span>" +
-                '<span class="suggline" style="display:block">建議 ' + bi.sugg + status + "</span>" +
-                '<span class="mealline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>' +
-                (count ? '<span class="countline" style="display:block">' + count + "</span>" : "");
+              winHtml = '<span style="display:block;margin-top:2px"><span class="winline">可吃 ' + bi.win[0] + '–' + bi.win[1] + '</span>　<span class="suggline">建議 ' + bi.sugg + status + "</span></span>" +
+                '<span style="display:block;margin-top:1px"><span class="mealline">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + "</span>" +
+                (count ? '　<span class="countline">' + count + "</span>" : "") + "</span>";
             }
             var btn = document.createElement("button");
             btn.type = "button";
