@@ -378,7 +378,7 @@
       <div class="panel">
         <ul class="notes">
           <li><span class="n-ico" aria-hidden="true">🌙</span><p><strong>第一天從晚上開始</strong>：12/11 只吃晚餐後那包綜合包＋A 酸、擦晚上的凝膠就好，早、午的份不用補吃補擦。</p></li>
-          <li><span class="n-ico" aria-hidden="true">💊</span><p><strong>A 酸要配餐吃</strong>，跟晚餐一起，不要空腹。初期可能爆痘、皮膚變乾，護唇膏和保濕要跟上。</p></li>
+          <li><span class="n-ico" aria-hidden="true">💊</span><p><strong>A 酸要配餐吃</strong>，跟晚餐一起，不要空腹。藥抓吃完飯 30 分鐘內吃；餐跟藥差開時，吃藥前補豆漿、蛋或堅果墊胃就好。初期可能爆痘、皮膚變乾，護唇膏和保濕要跟上。</p></li>
           <li><span class="n-ico" aria-hidden="true">🧴</span><p><strong>這 7 天保養簡單就好</strong>：早上 Torriden 精華＋乳霜＋防曬，晚上 Torriden＋CeraVe 或 B5+。A 醇、杜鵑花酸等活性先停。</p></li>
           <li><span class="n-ico" aria-hidden="true">⏰</span><p><strong>綜合包別連著吃</strong>，每包間隔 4–8 小時，建議約 6 小時。真的漏了一包，下一個時段照常吃就好，不要一次補兩包。</p></li>
           <li><span class="n-ico" aria-hidden="true">🩸</span><p><strong>服藥期間不能捐血</strong>；有傷口的手術或除痣要先問醫師是否停藥，皮秒、水飛梭這類沒有大傷口的不影響。</p></li>
@@ -737,7 +737,8 @@
                 else if (nowM > toMin(bi.win[1])) status = "・已超過窗口，盡快吃";
               }
               winHtml = '<span class="winline" style="display:block">可吃 ' + bi.win[0] + '–' + bi.win[1] + "</span>" +
-                '<span class="suggline" style="display:block">建議 ' + bi.sugg + status + "</span>";
+                '<span class="suggline" style="display:block">建議 ' + bi.sugg + status + "</span>" +
+                '<span class="winline" style="display:block">進食 ' + toHHMM(toMin(bi.sugg) - 30) + '–' + bi.sugg + ' 吃完再吃藥</span>';
             }
             var btn = document.createElement("button");
             btn.type = "button";
