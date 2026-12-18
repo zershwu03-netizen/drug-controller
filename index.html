@@ -326,7 +326,7 @@
           <p class="left" id="leftB">還剩 11 包・吃到 12/21 晚餐</p>
         </div>
         <div class="prog">
-          <div class="row"><span class="pname">樂淨凝膠（到 12/21）</span><span class="pcount"><b id="cntG">0</b> / 8 次</span></div>
+          <div class="row"><span class="pname">樂淨凝膠（到 12/21）</span><span class="pcount"><b id="cntG">0</b> / 7 次</span></div>
           <div class="bar"><i id="barG"></i></div>
           <p class="left" id="leftG">之後有新紅腫痘再局部擦</p>
         </div>
@@ -465,7 +465,7 @@
           if (date === "2026-12-11") return TASK_DEFS.filter(function (td) { return td.slot === "night"; });
           // 12/18: fasting blood draw in the morning, so no morning bao;
           // the two leftover packs are lunch + dinner.
-          if (date === "2026-12-18") return TASK_DEFS.filter(function (td) { return td.id !== "bao-am"; });
+          if (date === "2026-12-18") return TASK_DEFS.filter(function (td) { return td.slot !== "morning"; });
           // 12/22 on: bao finished, gel becomes spot-use only.
           if (date >= "2026-12-22") return TASK_DEFS.filter(function (td) { return td.kind !== "bao" && td.kind !== "gel"; });
           return TASK_DEFS;
@@ -585,7 +585,7 @@
           });
           return c;
         }
-        var TOTALS2 = { a: 14, bao: 11, gel: 8 };
+        var TOTALS2 = { a: 14, bao: 11, gel: 7 };
         function dayDoneCount(date) {
           var n = 0;
           tasksFor(date).forEach(function (td) { if (state.done[key(date, td.id)]) n++; });
