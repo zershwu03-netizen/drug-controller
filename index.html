@@ -300,11 +300,11 @@
       <!-- 回診抽血（最上方） -->
       <div class="visit" id="visitStrip">
         <span class="dot" aria-hidden="true"></span>
-        <p><strong>12/18（五）回診抽血</strong> — 板橋四維皮膚科，下午或晚上去。抽血要<strong>空腹至少 8 小時</strong>，只能喝水，前一晚先算好最後進食時間。<span id="visitCount" style="display:block;margin-top:2px"></span></p>
+        <p id="visitText"><strong>第二階段</strong> — 羅可坦 20mg 每日 1 顆（太乾改兩天 1 顆）；綜合包吃到 12/21 晚餐，12/22 起不用吃早餐。<span id="visitCount" style="display:block;margin-top:2px"></span></p>
       </div>
 
       <!-- 日期 -->
-      <h2 class="section-title">療程 7 天 <span class="hint">12/11 – 12/17</span></h2>
+      <h2 class="section-title">第二階段 <span class="hint">12/18 – 12/31</span></h2>
       <div class="days" id="dayPicker" role="group" aria-label="選擇日期"></div>
 
       <!-- 今日待辦 -->
@@ -316,19 +316,19 @@
       <h2 class="section-title">總進度</h2>
       <div class="progress-card">
         <div class="prog">
-          <div class="row"><span class="pname">A 酸 10mg</span><span class="pcount"><b id="cntA">0</b> / 7 顆</span></div>
+          <div class="row"><span class="pname">羅可坦 20mg</span><span class="pcount"><b id="cntA">0</b> / 14 顆</span></div>
           <div class="bar"><i id="barA"></i></div>
-          <p class="left" id="leftA">還剩 7 顆・每天晚餐後 1 顆</p>
+          <p class="left" id="leftA">還剩 14 顆・每天晚餐後 1 顆</p>
         </div>
         <div class="prog">
-          <div class="row"><span class="pname">綜合包</span><span class="pcount"><b id="cntB">0</b> / 19 包</span></div>
+          <div class="row"><span class="pname">綜合包（第二階段）</span><span class="pcount"><b id="cntB">0</b> / 11 包</span></div>
           <div class="bar"><i id="barB"></i></div>
-          <p class="left" id="leftB">還剩 19 包・早、午、晚飯後各 1 包</p>
+          <p class="left" id="leftB">還剩 11 包・吃到 12/21 晚餐</p>
         </div>
         <div class="prog">
-          <div class="row"><span class="pname">樂淨凝膠</span><span class="pcount"><b id="cntG">0</b> / 13 次</span></div>
+          <div class="row"><span class="pname">樂淨凝膠（到 12/21）</span><span class="pcount"><b id="cntG">0</b> / 8 次</span></div>
           <div class="bar"><i id="barG"></i></div>
-          <p class="left" id="leftG">還剩 13 次・早晚各擦 1 次</p>
+          <p class="left" id="leftG">之後有新紅腫痘再局部擦</p>
         </div>
       </div>
 
@@ -336,17 +336,18 @@
       <!-- A 酸長期追蹤 -->
       <h2 class="section-title">A 酸長期追蹤 <span class="hint">從 12/11 第 1 顆開始</span></h2>
       <div class="panel">
-        <div class="long-big"><span class="num" id="longCount">1</span><span class="of">/ <span id="longTarget">816</span> 顆</span><span class="of" id="longPct"></span></div>
+        <div class="long-big"><span class="num" id="longCount">70</span><span class="of">/ <span id="longTarget">8,160</span> mg</span><span class="of" id="longPct"></span></div>
         <div class="bar"><i id="longBar"></i></div>
         <div class="long-grid">
           <div class="stat"><p class="k">共多少劑量</p><p class="v" id="longMg">—</p></div>
           <div class="stat"><p class="k">共吃了幾天</p><p class="v" id="longDays">—</p></div>
           <div class="stat"><p class="k">共花費</p><p class="v" id="longCost">—</p></div>
-          <div class="stat"><p class="k">距離 816 顆還差</p><p class="v" id="longLeft">—</p></div>
+          <div class="stat"><p class="k">距離目標還差</p><p class="v" id="longLeft">—</p></div>
         </div>
-        <p class="long-note" id="longNote">從 12/11 第 1 顆開始，每顆 10mg、45 元。816 顆只是進度參考，實際吃多久以醫生說的為準；之後有變動告訴 Muse 再改就好。</p>
+        <p class="long-note" id="longNote">第一階段 10mg×7 顆（45 元／顆），12/18 起羅可坦 20mg（85 元／顆）。8,160mg（68kg×120mg）只是進度參考，實際吃多久以醫生說的為準。</p>
+        <label class="long-note" style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="altDayToggle" style="width:20px;height:20px" />太乾模式：A 酸兩天吃 1 顆（隔天顯示休息日）</label>
         <button class="long-btn" id="addTodayBtn" type="button" hidden>＋ 今天的 A 酸吃好了（加 1 顆）</button>
-        <p class="long-note" id="addTodayNote">療程期間（12/11–12/17）不用手動加：上方 A 酸打勾就會自動計入這裡。</p>
+        <p class="long-note" id="addTodayNote">上方 A 酸打勾就會自動計入這裡，不用手動加。</p>
 
         <details class="fold" id="symFold"><summary>今天的狀況（可選，不記也沒關係）</summary>
         <h3 class="long-sub" style="margin-top:6px">今天的狀況 <span class="hint" id="symDate" style="font-size:14px;color:var(--muted);font-weight:400"></span> <span class="hint" style="font-size:14px;color:var(--muted);font-weight:400">點了就自動儲存，不用按儲存</span> <span class="saved-tag" id="symSaved" style="font-size:14px"></span></h3>
@@ -384,15 +385,15 @@
       </div>
 
       <!-- 注意事項 -->
-      <h2 class="section-title">這週要注意的</h2>
+      <h2 class="section-title">要注意的</h2>
       <div class="panel">
         <ul class="notes">
-          <li><span class="n-ico" aria-hidden="true">🌙</span><p><strong>第一天從晚上開始</strong>：12/11 只吃晚餐後那包綜合包＋A 酸、擦晚上的凝膠就好，早、午的份不用補吃補擦。</p></li>
+          <li><span class="n-ico" aria-hidden="true">🌙</span><p><strong>第二階段</strong>：12/18 起羅可坦 20mg 每日 1 顆配晚餐，太乾改兩天 1 顆（開太乾模式）；綜合包舊 2 包＋新 9 包吃到 12/21 晚餐，12/22 起不用吃早餐。</p></li>
           <li><span class="n-ico" aria-hidden="true">💊</span><p><strong>A 酸要配餐吃</strong>，跟晚餐一起，不要空腹。藥抓吃完飯 30 分鐘內吃；餐跟藥差開時，吃藥前補豆漿、蛋或堅果墊胃就好。初期可能爆痘、皮膚變乾，護唇膏和保濕要跟上。</p></li>
-          <li><span class="n-ico" aria-hidden="true">🧴</span><p><strong>這 7 天保養簡單就好</strong>：早上只單擦面霜＋防曬，超乾才加 Torriden 精華；晚上 CeraVe PM，凡士林少量擦嘴唇和乾脫皮處，B5+ 只在刺痛脫皮時局部用。A 醇、杜鵑花酸等活性先停。</p></li>
+          <li><span class="n-ico" aria-hidden="true">🧴</span><p><strong>保養簡單就好</strong>：早上只單擦面霜＋防曬，超乾才加 Torriden 精華；晚上 CeraVe PM，凡士林少量擦嘴唇和乾脫皮處，B5+ 只在刺痛脫皮時局部用。樂淨擦到 12/21，之後有新紅腫痘再局部薄擦，不要全臉天天擦，脫皮刺痛處避開。</p></li>
           <li><span class="n-ico" aria-hidden="true">⏰</span><p><strong>綜合包別連著吃</strong>，每包間隔 4–8 小時，建議約 6 小時。真的漏了一包，下一個時段照常吃就好，不要一次補兩包。</p></li>
           <li><span class="n-ico" aria-hidden="true">🩸</span><p><strong>服藥期間不能捐血</strong>；有傷口的手術或除痣要先問醫師是否停藥，皮秒、水飛梭這類沒有大傷口的不影響。</p></li>
-          <li><span class="n-ico" aria-hidden="true">📋</span><p><strong>處方內容</strong>：A 酸 Isotretinoin 10mg（台廠）每日 1 顆；綜合包 Cephalexin 500mg＋Dexamethasone 0.75mg＋Famotidine 20mg，每日 3 包；外用 Clindamycin 凝膠（樂淨）每日 2 次。</p></li>
+          <li><span class="n-ico" aria-hidden="true">📋</span><p><strong>處方內容</strong>：羅可坦 Isotretinoin 20mg（原廠，85 元／顆）每日 1 顆、共 14 顆；綜合包 Cephalexin 500mg＋Dexamethasone 0.75mg＋Famotidine 20mg，每日 3 包到 12/21；樂淨凝膠到 12/21，之後局部備用。</p></li>
         </ul>
       </div>
 
@@ -431,7 +432,21 @@
           { date: "2026-12-14", d: "14", w: "一" },
           { date: "2026-12-15", d: "15", w: "二" },
           { date: "2026-12-16", d: "16", w: "三" },
-          { date: "2026-12-17", d: "17", w: "四" }
+          { date: "2026-12-17", d: "17", w: "四" },
+          { date: "2026-12-18", d: "18", w: "五" },
+          { date: "2026-12-19", d: "19", w: "六" },
+          { date: "2026-12-20", d: "20", w: "日" },
+          { date: "2026-12-21", d: "21", w: "一" },
+          { date: "2026-12-22", d: "22", w: "二" },
+          { date: "2026-12-23", d: "23", w: "三" },
+          { date: "2026-12-24", d: "24", w: "四" },
+          { date: "2026-12-25", d: "25", w: "五" },
+          { date: "2026-12-26", d: "26", w: "六" },
+          { date: "2026-12-27", d: "27", w: "日" },
+          { date: "2026-12-28", d: "28", w: "一" },
+          { date: "2026-12-29", d: "29", w: "二" },
+          { date: "2026-12-30", d: "30", w: "三" },
+          { date: "2026-12-31", d: "31", w: "四" }
         ];
         // slot: morning | noon | night — time comes from the settings inputs
         var TASK_DEFS = [
@@ -448,8 +463,14 @@
         // so that day has just the night-slot tasks.
         function tasksFor(date) {
           if (date === "2026-12-11") return TASK_DEFS.filter(function (td) { return td.slot === "night"; });
+          // 12/18: fasting blood draw in the morning, so no morning bao;
+          // the two leftover packs are lunch + dinner.
+          if (date === "2026-12-18") return TASK_DEFS.filter(function (td) { return td.id !== "bao-am"; });
+          // 12/22 on: bao finished, gel becomes spot-use only.
+          if (date >= "2026-12-22") return TASK_DEFS.filter(function (td) { return td.kind !== "bao" && td.kind !== "gel"; });
           return TASK_DEFS;
         }
+        function doseMg(date) { return date >= "2026-12-18" ? 20 : 10; }
         var TOTALS = { a: 0, bao: 0, gel: 0 };
         DAYS.forEach(function (dy) {
           tasksFor(dy.date).forEach(function (td) { if (TOTALS[td.kind] !== undefined) TOTALS[td.kind]++; });
@@ -460,7 +481,7 @@
           times: { morning: "09:00", noon: "13:30", night: "18:30" },
           done: {},   // "date|taskId" -> "HH:MM" actual time
           selected: null,
-          meta: { lastExport: "" },
+          meta: { lastExport: "", altDay: false },
           long: {
             seeded: false,
             manualPills: 0,       // pills not represented by a checkmark
@@ -486,6 +507,7 @@
               if (saved.done && typeof saved.done === "object") state.done = saved.done;
               if (typeof saved.selected === "string") state.selected = saved.selected;
               if (saved.meta && typeof saved.meta.lastExport === "string") state.meta.lastExport = saved.meta.lastExport;
+              if (saved.meta && typeof saved.meta.altDay === "boolean") state.meta.altDay = saved.meta.altDay;
               if (saved.long && typeof saved.long === "object") {
                 var L = saved.long;
                 if (typeof L.seeded === "boolean") state.long.seeded = L.seeded;
@@ -553,14 +575,17 @@
         $("timeNight").value = state.times.night;
 
         function counts() {
+          // Phase-2 progress: 20mg pills, bao packs and gel from 12/18 on.
           var c = { a: 0, bao: 0, gel: 0 };
           DAYS.forEach(function (dy) {
+            if (dy.date < "2026-12-18") return;
             tasksFor(dy.date).forEach(function (td) {
               if (state.done[key(dy.date, td.id)] && c[td.kind] !== undefined) c[td.kind]++;
             });
           });
           return c;
         }
+        var TOTALS2 = { a: 14, bao: 11, gel: 8 };
         function dayDoneCount(date) {
           var n = 0;
           tasksFor(date).forEach(function (td) { if (state.done[key(date, td.id)]) n++; });
@@ -733,15 +758,11 @@
         });
         function renderVisitCount() {
           var el = $("visitCount"); if (!el) return;
-          var target = new Date(2026, 11, 18, 14, 0, 0);
-          var fastStart = new Date(2026, 11, 18, 6, 0, 0);
-          var now = new Date();
-          if (now >= target) { el.textContent = "就是今天下午，記得帶健保卡。"; return; }
-          var mins = (target - now) / 60000;
-          var txt = "距離回診約 " + fmtDur(mins) + "（12/18 14:00）";
-          if (now < fastStart) txt += "；12/18 06:00 後禁食、只能喝水";
-          else txt += "；已進入空腹時段，只能喝水";
-          el.textContent = txt;
+          var c = counts();
+          var leftPills = TOTALS2.a - c.a;
+          el.textContent = leftPills > 0
+            ? "羅可坦還剩 " + leftPills + " 顆" + (leftPills <= 3 ? "，快沒了，記得約回診拿藥" : "")
+            : "羅可坦吃完了，記得回診拿新藥";
         }
         function renderBackupNote() {
           var el = $("backupNote"); if (!el) return;
@@ -754,7 +775,8 @@
         }
         function renderDays() {
           dayPicker.innerHTML = "";
-          DAYS.forEach(function (dy) {
+          // Picker shows phase 2 only; phase-1 records stay counted.
+          DAYS.filter(function (dy) { return dy.date >= "2026-12-18"; }).forEach(function (dy) {
             var b = document.createElement("button");
             b.type = "button";
             b.className = "day-btn";
@@ -796,14 +818,22 @@
               }
               winHtml = '<span style="display:block;margin-top:2px"><span class="winline">可吃 ' + bi.win[0] + '</span>　<span class="suggline">建議 ' + bi.sugg + status + '</span>　<span class="mealline">最晚 ' + bi.win[1] + "</span></span>";
             }
+            var dispName = td.name, dispDetail = td.detail;
+            if (td.kind === "a") {
+              dispName = doseMg(state.selected) === 20 ? "羅可坦 20mg" : "A 酸 10mg";
+              if (state.meta.altDay && state.selected >= "2026-12-18" && !isDone) {
+                var off = Math.round((new Date(state.selected) - new Date("2026-12-18")) / 86400000);
+                if (off % 2 === 1) { dispName += "（休息日）"; dispDetail = "太乾模式：今天不用吃，明天再吃"; stClass = " st-wait"; }
+              }
+            }
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "task" + (isDone ? " is-done" : "") + (isNext ? " is-next" : "") + stClass;
             btn.setAttribute("aria-pressed", isDone ? "true" : "false");
             btn.innerHTML =
               '<span class="check" aria-hidden="true">' + (isDone ? "✓" : "") + "</span>" +
-              '<span class="body"><span class="name">' + td.name + (isNext ? '<span class="tag">下一個</span>' : "") + '</span>' +
-              '<span class="detail" style="display:block">' + td.detail + "</span>" + winHtml + "</span>" +
+               '<span class="body"><span class="name">' + dispName + (isNext ? '<span class="tag">下一個</span>' : "") + '</span>' +
+              '<span class="detail" style="display:block">' + dispDetail + "</span>" + winHtml + "</span>" +
               '<span class="when"><span class="sched">' + (winHtml ? "" : effTime(state.selected, td, binfo)) + '</span>' +
               '<span class="stamp" style="display:block">' + (isDone ? state.done[k] + " 已完成" : "") + "</span></span>";
             btn.addEventListener("click", function () {
@@ -845,8 +875,8 @@
           currentReminder = nextBaoReminder();
           if (!next) {
             $("wTime").textContent = "完成";
-            $("wWhat").textContent = "7 天療程結束";
-            $("wSub").textContent = "12/18 回診抽血";
+            $("wWhat").textContent = "這批藥吃完了";
+            $("wSub").textContent = "記得回診拿新藥";
             return;
           }
           var binfo = baoInfo(next.day.date);
@@ -860,19 +890,30 @@
         function renderProgress() {
           var c = counts();
           $("cntA").textContent = c.a; $("cntB").textContent = c.bao; $("cntG").textContent = c.gel;
-          $("barA").style.width = (c.a / TOTALS.a * 100) + "%";
-          $("barB").style.width = (c.bao / TOTALS.bao * 100) + "%";
-          $("barG").style.width = (c.gel / TOTALS.gel * 100) + "%";
-          $("leftA").textContent = "還剩 " + (TOTALS.a - c.a) + " 顆・每天晚餐後 1 顆";
-          $("leftB").textContent = "還剩 " + (TOTALS.bao - c.bao) + " 包・早、午、晚飯後各 1 包";
-          $("leftG").textContent = "還剩 " + (TOTALS.gel - c.gel) + " 次・早晚各擦 1 次";
-          $("wProg").innerHTML = "A 酸 <b>" + c.a + "/" + TOTALS.a + "</b>・綜合包 <b>" + c.bao + "/" + TOTALS.bao + "</b>・凝膠 <b>" + c.gel + "/" + TOTALS.gel + "</b>";
+          $("barA").style.width = (c.a / TOTALS2.a * 100) + "%";
+          $("barB").style.width = (c.bao / TOTALS2.bao * 100) + "%";
+          $("barG").style.width = (c.gel / TOTALS2.gel * 100) + "%";
+          var leftPills = TOTALS2.a - c.a;
+          $("leftA").textContent = "還剩 " + leftPills + " 顆・每天晚餐後 1 顆" + (leftPills <= 3 && leftPills > 0 ? "・快沒了，記得約回診" : "");
+          $("leftB").textContent = c.bao >= TOTALS2.bao ? "綜合包吃完了，不用吃早餐了" : "還剩 " + (TOTALS2.bao - c.bao) + " 包・吃到 12/21 晚餐";
+          $("leftG").textContent = "之後有新紅腫痘再局部擦";
+          $("wProg").innerHTML = "羅可坦 <b>" + c.a + "/" + TOTALS2.a + "</b>・綜合包 <b>" + c.bao + "/" + TOTALS2.bao + "</b>";
         }
 
 
         // ---------- A酸長期追蹤 ----------
         function cumulativeA() {
-          return Math.max(0, state.long.manualPills + counts().a);
+          // {p10, p20, mg, cost}: checkmarks split by dose era, manual
+          // pills split by their logged date.
+          var p10 = 0, p20 = 0;
+          DAYS.forEach(function (dy) {
+            if (state.done[key(dy.date, "a-pm")]) { if (doseMg(dy.date) === 20) p20++; else p10++; }
+          });
+          Object.keys(state.long.manualLog).forEach(function (d) {
+            var n = state.long.manualLog[d] || 0;
+            if (d >= "2026-12-18") p20 += n; else p10 += n;
+          });
+          return { p10: p10, p20: p20, mg: p10 * 10 + p20 * 20, cost: p10 * 45 + p20 * 85 };
         }
         // Distinct days a pill was taken: checkmark dates plus manual
         // log dates (the 12/11 backfill lives in manualLog until that
@@ -893,26 +934,27 @@
         }
         function renderLong() {
           var cum = cumulativeA();
-          var target = 816; // reference only: 68kg x 12 pills
-          var pct = cum / target * 100;
-          $("longCount").textContent = cum;
-          $("longTarget").textContent = target;
+          var target = 8160; // reference only: 68kg x 120mg
+          var pct = cum.mg / target * 100;
+          $("longCount").textContent = cum.mg.toLocaleString("en-US");
+          $("longTarget").textContent = target.toLocaleString("en-US");
           $("longPct").textContent = "（" + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + "%）";
           $("longBar").style.width = Math.min(100, pct) + "%";
-          var left = Math.max(0, target - cum);
-          $("longLeft").textContent = left + " 顆";
-          $("longMg").textContent = (cum * 10).toLocaleString("en-US") + " mg";
+          var left = Math.max(0, target - cum.mg);
+          $("longLeft").textContent = left.toLocaleString("en-US") + " mg";
+          $("longMg").textContent = "10mg×" + cum.p10 + "＋20mg×" + cum.p20;
           $("longDays").textContent = doseDays() + " 天";
-          $("longCost").textContent = money(cum * 45);
+          $("longCost").textContent = money(cum.cost);
           // Manual-add button: during the 7-day course the checkmark
           // above already counts the pill, so hide the button entirely
           // to avoid double-counting confusion; after 12/17 it becomes
           // the main way to record each day's pill.
-          var inCourse = todayStr() <= "2026-12-17";
+          var inCourse = todayStr() <= "2026-12-31";
           $("addTodayBtn").hidden = inCourse;
           $("addTodayNote").textContent = inCourse
-            ? "療程期間（12/11–12/17）不用手動加：上方 A 酸打勾就會自動計入這裡。"
-            : "12/17 之後每天吃完，按上面按鈕加 1 顆就好。";
+            ? "上方 A 酸打勾就會自動計入這裡，不用手動加。"
+            : "這批藥吃完後，每天吃完按上面按鈕加 1 顆就好。";
+          $("altDayToggle").checked = !!state.meta.altDay;
           // symptoms: selected course day, or today once the 7 days are over
           var symKey = dayMeta(todayStr()) ? state.selected : todayStr();
           var meta = dayMeta(symKey);
@@ -954,7 +996,7 @@
         function render() {
           saveState();
           var vs = $("visitStrip");
-          if (vs) vs.hidden = todayStr() > "2026-12-18";
+          if (vs) vs.hidden = false;
           var next = findNext();
           renderDays();
           renderTasks(next);
@@ -993,6 +1035,10 @@
 
 
         // ---------- 長期追蹤操作 ----------
+        $("altDayToggle").addEventListener("change", function (e) {
+          state.meta.altDay = !!e.target.checked;
+          render();
+        });
         $("addTodayBtn").addEventListener("click", function () {
           var t = todayStr();
           if (state.done[key(t, "a-pm")]) {
